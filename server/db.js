@@ -18,6 +18,7 @@ const dbPath = path.join(DATA_DIR, 'nextware.db');
 export const db = new DatabaseSync(dbPath);
 
 db.exec('PRAGMA journal_mode = WAL;');
+db.exec('PRAGMA busy_timeout = 5000;');
 db.exec('PRAGMA foreign_keys = ON;');
 
 export function initDatabase() {
