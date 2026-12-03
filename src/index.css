@@ -15,13 +15,14 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    overflow-x: clip;
     background-color: #101010;
     color: #E8DFD3;
     font-family: "Inter", system-ui, sans-serif;
   }
 
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
     background-color: #101010;
     color: #E8DFD3;
   }

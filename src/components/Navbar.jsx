@@ -61,15 +61,15 @@ export default function Navbar() {
           : 'bg-[#101010]/85 backdrop-blur-lg border-b border-[#E8DFD3]/8 pt-3 pb-2'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4">
         {/* Brand Logo */}
-        <Link to="/" className="flex items-center gap-3 group shrink-0">
-          <NWMonogramSVG className="w-9 h-7 transition-transform duration-500 group-hover:scale-105" />
-          <div className="leading-none">
-            <span className="font-display text-lg sm:text-xl tracking-[0.24em] font-extrabold text-[#E8DFD3]">
+        <Link to="/" className="flex items-center gap-2 sm:gap-3 group min-w-0 shrink">
+          <NWMonogramSVG className="w-7 h-5 sm:w-9 sm:h-7 shrink-0 transition-transform duration-500 group-hover:scale-105" />
+          <div className="leading-none min-w-0">
+            <span className="font-display text-base sm:text-xl tracking-[0.16em] sm:tracking-[0.24em] font-extrabold text-[#E8DFD3] block truncate">
               NEXTWEAR
             </span>
-            <span className="block text-[9px] tracking-[0.36em] text-[#858585] uppercase mt-0.5">
+            <span className="block text-[8px] sm:text-[9px] tracking-[0.22em] sm:tracking-[0.36em] text-[#858585] uppercase mt-0.5 truncate">
               WEAR THE FUTURE.
             </span>
           </div>
@@ -89,12 +89,12 @@ export default function Navbar() {
         </nav>
 
         {/* Actions */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
             aria-label="Search products"
-            className="p-2 rounded-full text-[#E8DFD3]/80 hover:text-[#E8DFD3] hover:bg-white/5 transition-colors cursor-pointer"
+            className="hidden md:inline-flex p-2 rounded-full text-[#E8DFD3]/80 hover:text-[#E8DFD3] hover:bg-white/5 transition-colors cursor-pointer"
           >
             <Search className="w-4 h-4" />
           </button>
@@ -120,7 +120,7 @@ export default function Navbar() {
           <Link
             to="/account?tab=wishlist"
             aria-label="Wishlist"
-            className="relative p-2 rounded-full text-[#E8DFD3]/80 hover:text-[#E8DFD3] hover:bg-white/5 transition-colors"
+            className="hidden md:inline-flex relative p-2 rounded-full text-[#E8DFD3]/80 hover:text-[#E8DFD3] hover:bg-white/5 transition-colors"
           >
             <Heart className="w-4 h-4" />
             {wishlistIds.length > 0 && (
