@@ -249,7 +249,7 @@ export default function AIAgentDrawer({
         <button
           type="button"
           onClick={() => onOpenChange(true)}
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-gradient-to-r from-[#681629] to-[#8a2139] text-[#E8DFD3] shadow-[0_12px_40px_rgba(104,22,41,0.6)] hover:scale-105 transition-transform cursor-pointer border border-[#E8DFD3]/20"
+          className="fixed bottom-16 right-5 z-50 flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-gradient-to-r from-[#681629] to-[#8a2139] text-[#E8DFD3] shadow-[0_12px_40px_rgba(104,22,41,0.6)] hover:scale-105 transition-transform cursor-pointer border border-[#E8DFD3]/20"
         >
           <span className="relative flex h-2.5 w-2.5">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -411,7 +411,7 @@ export default function AIAgentDrawer({
             </div>
 
             {/* Photo Upload / Camera Capture + Quick Commands */}
-            <div className="p-4 border-t border-white/10 bg-[#141418] space-y-3">
+            <div className="p-4 pb-16 border-t border-white/10 bg-[#141418] space-y-3">
               <div className="flex flex-wrap items-center gap-2 text-[11px]">
                 <label className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-[#681629] flex items-center gap-1.5 cursor-pointer transition-colors">
                   <ImagePlus className="w-3.5 h-3.5" /> Upload Photo
