@@ -145,7 +145,7 @@ export default function App() {
   const [aiReplies, setAiReplies] = useState([
     {
       role: 'assistant',
-      text: 'Hello! I am your NEXTWARE AI Merchandising & Pricing Assistant. Ask me about T-shirt pricing, low-stock items, discount coupons, or COD settings — or apply one of my live recommendations below.',
+      text: 'Hello! I am your NEXTWEAR AI Merchandising & Pricing Assistant. Ask me about T-shirt pricing, low-stock items, discount coupons, or COD settings — or apply one of my live recommendations below.',
     },
   ]);
 
@@ -187,14 +187,14 @@ export default function App() {
 
   const enablePhoneNotifications = async () => {
     if (typeof Notification === 'undefined') {
-      triggerTopPhoneAlert('MyNextware Alert Active', 'In-app top notifications are active.');
+      triggerTopPhoneAlert('MyNextwear Alert Active', 'In-app top notifications are active.');
       return;
     }
     const perm = await Notification.requestPermission();
     setNotifPerm(perm);
     if (perm === 'granted') {
       triggerTopPhoneAlert(
-        'MyNextware Admin Alerts Enabled',
+        'MyNextwear Admin Alerts Enabled',
         'You will receive top phone alerts for new orders, COD requests, and low-stock items.'
       );
     } else {
@@ -284,7 +284,7 @@ export default function App() {
         body: JSON.stringify(loginForm),
       });
       if (data.user.role !== 'admin') {
-        setLoginError('Administrator role required to enter NEXTWARE Admin Studio.');
+        setLoginError('Administrator role required to enter NEXTWEAR Admin Studio.');
         return;
       }
       if (data.token) localStorage.setItem(TOKEN_KEY, data.token);
@@ -448,7 +448,7 @@ export default function App() {
   if (authChecking) {
     return (
       <div className="min-h-screen bg-[#101010] flex items-center justify-center text-xs uppercase tracking-[0.25em] text-[#858585]">
-        Connecting to NEXTWARE Store...
+        Connecting to NEXTWEAR Store...
       </div>
     );
   }
@@ -460,7 +460,7 @@ export default function App() {
         <header className="border-b border-white/10 bg-[#101014] px-6 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <span className="font-display text-base font-extrabold tracking-[0.2em]">
-              NEXTWARE <span className="text-[#681629]">ADMIN</span>
+              NEXTWEAR <span className="text-[#681629]">ADMIN</span>
             </span>
           </div>
           <a
@@ -594,7 +594,7 @@ export default function App() {
             </div>
             <div>
               <h1 className="font-display text-base sm:text-lg font-extrabold tracking-[0.18em] uppercase">
-                MyNextware Admin Portal
+                MyNextwear Admin Portal
               </h1>
               <p className="text-[11px] text-[#858585]">
                 Synced live with Customer Storefront ({STOREFRONT_URL})
@@ -747,7 +747,7 @@ export default function App() {
             <div className="lg:col-span-5 space-y-6">
               <div className="p-6 rounded-3xl bg-[#151515] border border-white/10 flex flex-col h-[420px]">
                 <h2 className="font-display text-lg font-bold flex items-center gap-2 pb-3 border-b border-white/10">
-                  <Bot className="w-5 h-5 text-[#8a2139]" /> Ask NEXTWARE AI
+                  <Bot className="w-5 h-5 text-[#8a2139]" /> Ask NEXTWEAR AI
                 </h2>
                 <div className="flex-1 overflow-y-auto py-4 space-y-3">
                   {aiReplies.map((m, idx) => (

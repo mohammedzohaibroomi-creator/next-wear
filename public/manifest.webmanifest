@@ -1,9 +1,9 @@
 {
-  "name": "MyNextware Admin Portal",
+  "name": "MyNextwear Admin Portal",
   "short_name": "NW Admin",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#101010",
   "theme_color": "#681629",
-  "description": "NEXTWARE Store Management, AI Pricing Assistant & Live Order Alerts"
+  "description": "NEXTWEAR Store Management, AI Pricing Assistant & Live Order Alerts"
 }

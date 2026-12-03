@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 
 /**
- * Enhances a raw camera/uploaded photo into a dark obsidian NEXTWARE studio plate
+ * Enhances a raw camera/uploaded photo into a dark obsidian NEXTWEAR studio plate
  * on an HTML5 canvas, then returns a Blob ready for /api/admin/upload.
  */
 async function renderStudioProductImage(file) {
@@ -93,7 +93,7 @@ export default function AIAgentDrawer({
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
-      text: 'Hello! I am your 24/7 NEXTWARE AI Agent. Speak into the mic or type a product name & price, upload or snap a photo, and I will stage the product for your final approval.',
+      text: 'Hello! I am your 24/7 NEXTWEAR AI Agent. Speak into the mic or type a product name & price, upload or snap a photo, and I will stage the product for your final approval.',
     },
   ]);
   const [input, setInput] = useState('');
@@ -273,7 +273,7 @@ export default function AIAgentDrawer({
                 </div>
                 <div>
                   <h2 className="font-display text-sm font-bold uppercase tracking-wider">
-                    NEXTWARE AI Agent
+                    NEXTWEAR AI Agent
                   </h2>
                   <p className="text-[10px] text-emerald-400 flex items-center gap-1">
                     ● {autopilotEnabled ? '24/7 Autopilot Monitoring On' : 'On-Demand Mode'}
@@ -440,7 +440,7 @@ export default function AIAgentDrawer({
                   className={`px-2.5 py-1.5 rounded-full flex items-center gap-1 cursor-pointer ${
                     studioMode ? 'bg-[#681629]/40 text-[#E8DFD3] border border-[#681629]' : 'bg-white/5 text-[#858585]'
                   }`}
-                  title="Frame uploaded photo in dark NEXTWARE AI studio lighting"
+                  title="Frame uploaded photo in dark NEXTWEAR AI studio lighting"
                 >
                   <Wand2 className="w-3 h-3" /> AI Studio Frame
                 </button>
