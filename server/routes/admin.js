@@ -71,7 +71,7 @@ router.get('/analytics', (_req, res) => {
     .all();
 
   const categoryRevenue = {};
-  const paymentBreakdown = { RAZORPAY: 0, UPI: 0, COD: 0 };
+  const paymentBreakdown = { COD: 0 };
   const dailyRevenue = {};
 
   for (const ord of allOrders) {
@@ -454,8 +454,8 @@ router.get('/ai-insights', (_req, res) => {
       title: `COD is currently ${settings.cod_enabled === 'true' ? 'Enabled' : 'Disabled'}`,
       detail:
         settings.cod_enabled === 'true'
-          ? 'COD captures high first-time buyer trust in Tier-1 & Tier-2 Indian cities. Consider a prepaid UPI incentive coupon (e.g. UPI500).'
-          : 'Prepaid-only mode reduces RTO risk. Highlight Instant UPI & Razorpay on checkout.',
+          ? 'Cash on Delivery (COD) is active across India, maximizing buyer trust for first-time streetwear orders.'
+          : 'Cash on Delivery is currently toggled off. Enable COD in Settings so customers can complete checkout.',
       type: 'payment',
     },
     {
