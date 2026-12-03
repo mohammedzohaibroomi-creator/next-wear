@@ -5,7 +5,7 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import fs from 'node:fs';
 import path from 'node:path';
-import { initDatabase } from './db.js';
+import { initDatabase, UPLOADS_DIR } from './db.js';
 import authRoutes from './routes/auth.js';
 import productRoutes from './routes/products.js';
 import wishlistRoutes from './routes/wishlist.js';
@@ -29,6 +29,8 @@ const allowedOrigins = [
   'http://localhost:5174',
   'http://localhost:5000',
   'http://localhost:5001',
+  'https://nextwear-website.netlify.app',
+  'https://nextwear-admin.netlify.app',
   ...(process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',').map((s) => s.trim()) : []),
 ].filter(Boolean);
 
@@ -44,9 +46,8 @@ app.use(
 app.use(express.json({ limit: '2mb' }));
 app.use(cookieParser());
 
-const uploadsDir = path.resolve(process.cwd(), 'server', 'uploads');
-fs.mkdirSync(uploadsDir, { recursive: true });
-app.use('/uploads', express.static(uploadsDir));
+fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+app.use('/uploads', express.static(UPLOADS_DIR));
 
 // API routes
 app.get('/api/health', (_req, res) => {
@@ -60,9 +61,10 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/storefront', storefrontRoutes);
 app.use('/api/admin', adminRoutes);
 
-// Serve production Vite build when present
+// Serve production Vite build when running standalone (not inside Netlify Functions)
+const isLambda = Boolean(process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.LAMBDA_TASK_ROOT);
 const distDir = path.resolve(process.cwd(), 'dist');
-if (fs.existsSync(distDir)) {
+if (!isLambda && fs.existsSync(distDir)) {
   app.use(express.static(distDir));
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api') || req.path.startsWith('/uploads') || req.path.startsWith('/images')) return next();
@@ -75,6 +77,10 @@ app.use((err, _req, res, _next) => {
   res.status(err.status || 500).json({ error: err.message || 'Internal server error' });
 });
 
-app.listen(PORT, () => {
-  console.log(`NEXTWEAR API server listening on http://localhost:${PORT}`);
-});
+if (!isLambda) {
+  app.listen(PORT, () => {
+    console.log(`NEXTWEAR API server listening on http://localhost:${PORT}`);
+  });
+}
+
+export default app;

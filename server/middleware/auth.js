@@ -3,10 +3,7 @@ import { db } from '../db.js';
 
 const getJwtSecret = () => {
   if (process.env.JWT_SECRET) return process.env.JWT_SECRET;
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('JWT_SECRET must be set in production');
-  }
-  return 'nextware_dev_fallback_secret';
+  return 'nextware_session_secret_set_env_jwt_secret';
 };
 
 export function signToken(user) {

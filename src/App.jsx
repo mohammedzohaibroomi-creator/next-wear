@@ -33,10 +33,15 @@ function AdminPortalRedirect() {
           The Admin Portal runs as a separate linked site from the customer storefront. Open it directly below:
         </p>
         <a
-          href="http://localhost:5001"
+          href={
+            import.meta.env.VITE_ADMIN_URL ||
+            (typeof window !== 'undefined' && window.location.hostname.endsWith('netlify.app')
+              ? 'https://nextwear-admin.netlify.app'
+              : 'http://localhost:5001')
+          }
           className="inline-flex items-center justify-center w-full py-3.5 rounded-full bg-[#681629] hover:bg-[#8a2139] text-xs uppercase tracking-[0.24em] font-semibold"
         >
-          Open Admin Portal (localhost:5001)
+          Open Admin Portal
         </a>
       </div>
     </div>

@@ -3,7 +3,7 @@ import multer from 'multer';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import { db, serializeOrder, serializeProduct } from '../db.js';
+import { db, serializeOrder, serializeProduct, UPLOADS_DIR } from '../db.js';
 import { requireAdmin, requireAuth } from '../middleware/auth.js';
 
 const router = Router();
@@ -11,7 +11,7 @@ const router = Router();
 router.use(requireAuth, requireAdmin);
 
 const storage = multer.diskStorage({
-  destination: path.resolve(process.cwd(), 'server', 'uploads'),
+  destination: UPLOADS_DIR,
   filename: (_req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase() || '.jpg';
     cb(null, `nw-${Date.now()}-${crypto.randomBytes(4).toString('hex')}${ext}`);

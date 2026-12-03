@@ -3,8 +3,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import bcrypt from 'bcryptjs';
 
-const DATA_DIR = path.resolve(process.cwd(), 'server', 'data');
-const UPLOADS_DIR = path.resolve(process.cwd(), 'server', 'uploads');
+const IS_SERVERLESS = Boolean(process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.LAMBDA_TASK_ROOT);
+const DATA_DIR = IS_SERVERLESS
+  ? '/tmp/nextware_data'
+  : path.resolve(process.cwd(), 'server', 'data');
+export const UPLOADS_DIR = IS_SERVERLESS
+  ? '/tmp/nextware_uploads'
+  : path.resolve(process.cwd(), 'server', 'uploads');
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 fs.mkdirSync(UPLOADS_DIR, { recursive: true });
