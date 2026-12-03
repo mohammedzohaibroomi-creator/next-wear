@@ -1,6 +1,6 @@
 import { Suspense, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Environment, Float, Lightformer, Sparkles } from '@react-three/drei';
+import { Environment, Float, Lightformer, OrbitControls, Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
 
 function createNShape() {
@@ -149,7 +149,11 @@ export function NWMonogramSVG({ className = 'w-10 h-10' }) {
   );
 }
 
-export default function NWMonogram3D({ className = 'w-full h-full', interactive = true }) {
+export default function NWMonogram3D({
+  className = 'w-full h-full',
+  interactive = true,
+  orbit = false,
+}) {
   const [webglError, setWebglError] = useState(false);
 
   if (webglError) {
@@ -202,8 +206,16 @@ export default function NWMonogram3D({ className = 'w-full h-full', interactive 
               rotation={[0, -Math.PI / 2, 0]}
             />
           </Environment>
-          <InterlockingNWMesh interactive={interactive} />
+          <InterlockingNWMesh interactive={orbit ? false : interactive} />
           <Sparkles count={42} scale={6.5} size={1.6} speed={0.35} color="#E8DFD3" opacity={0.45} />
+          {orbit && (
+            <OrbitControls
+              enableZoom={true}
+              minDistance={3.2}
+              maxDistance={7.5}
+              enablePan={false}
+            />
+          )}
         </Suspense>
       </Canvas>
     </div>

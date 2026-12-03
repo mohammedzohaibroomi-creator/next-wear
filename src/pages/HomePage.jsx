@@ -14,7 +14,6 @@ import {
   Truck,
 } from 'lucide-react';
 import NWMonogram3D from '../components/three/NWMonogram3D';
-import ProductShowcase3D from '../components/three/ProductShowcase3D';
 import ErrorBoundary from '../components/ErrorBoundary';
 import ProductCard from '../components/ProductCard';
 import { apiFetch, formatINR } from '../lib/api';
@@ -295,14 +294,13 @@ export default function HomePage() {
           </div>
 
           <div className="lg:col-span-7 relative rounded-3xl bg-gradient-to-b from-[#171717] to-[#101010] border border-[#E8DFD3]/10 overflow-hidden shadow-2xl">
-            <div className="absolute top-4 left-5 z-10 text-[10px] uppercase tracking-[0.28em] text-[#858585]">
+            <div className="absolute top-4 left-5 z-10 text-[10px] uppercase tracking-[0.28em] text-[#858585] pointer-events-none">
               Drag to Orbit • WebGL Real-Time Stage
             </div>
             <ErrorBoundary>
-              <ProductShowcase3D
-                imageUrl={active3DProduct?.images?.[0] || '/images/prod-oversized-tee.jpg'}
-                model3dUrl={active3DProduct?.model_3d_url || null}
-                garmentCategory={active3DProduct?.category || 'Oversized T-shirts'}
+              <NWMonogram3D
+                orbit={true}
+                interactive={false}
                 className="w-full h-[420px] sm:h-[500px]"
               />
             </ErrorBoundary>
