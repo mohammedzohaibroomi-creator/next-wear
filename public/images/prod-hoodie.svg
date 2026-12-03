@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#261318"/>
+      <stop offset="60%" stop-color="#141414"/>
+      <stop offset="100%" stop-color="#0d0d0d"/>
+    </radialGradient>
+    <linearGradient id="hoodieBody" x1="200" y1="180" x2="600" y2="850" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7c1c33"/>
+      <stop offset="48%" stop-color="#681629"/>
+      <stop offset="100%" stop-color="#3c0b16"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="150" y1="200" x2="650" y2="800">
+      <stop offset="0%" stop-color="#E8DFD3" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#858585" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#E8DFD3" stop-opacity="0.4"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <!-- Sculpted Hood -->
+  <path d="M315 170C315 125 352 102 400 102C448 102 485 125 485 170L505 255H295L315 170Z" fill="#541120" stroke="url(#rim)" stroke-width="2"/>
+  <path d="M335 175C335 142 365 124 400 124C435 124 465 142 465 175L472 248H328L335 175Z" fill="#23070e"/>
+  <!-- Main Boxy Hoodie Silhouette -->
+  <path d="M295 250L185 305L115 585L190 615L232 420V825H568V420L610 615L685 585L615 305L505 250C470 282 330 282 295 250Z" fill="url(#hoodieBody)" stroke="url(#rim)" stroke-width="2"/>
+  <!-- Kangaroo Pocket -->
+  <path d="M285 570H515L545 735H255L285 570Z" fill="#541020" stroke="#E8DFD3" stroke-opacity="0.22" stroke-width="1.5"/>
+  <!-- Ribbed Hem & Cuffs -->
+  <rect x="232" y="795" width="336" height="40" rx="4" fill="#460d1a"/>
+  <rect x="115" y="575" width="76" height="36" rx="4" transform="rotate(14 115 575)" fill="#460d1a"/>
+  <rect x="610" y="592" width="76" height="36" rx="4" transform="rotate(-14 610 592)" fill="#460d1a"/>
+  <!-- Brushed Silver Aglets -->
+  <line x1="376" y1="258" x2="372" y2="385" stroke="#E8DFD3" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="424" y1="258" x2="428" y2="385" stroke="#E8DFD3" stroke-width="3.5" stroke-linecap="round"/>
+  <rect x="368" y="382" width="8" height="22" rx="2" fill="#c8c8c8"/>
+  <rect x="424" y="382" width="8" height="22" rx="2" fill="#c8c8c8"/>
+  <!-- Subtle NW Tonal Emblem -->
+  <path d="M480 355V380H486L496 364V380H502V355H496L486 371V355H480Z" fill="#E8DFD3" fill-opacity="0.45"/>
+</svg>

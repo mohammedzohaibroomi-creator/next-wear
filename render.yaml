@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: nextware-storefront
+    runtime: node
+    rootDir: .
+    buildCommand: npm install && npm run build
+    startCommand: node server/index.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: WHATSAPP_NUMBER
+        value: "917013928603"
+      - key: ENABLE_COD
+        value: "true"
+    disk:
+      name: nextware-data
+      mountPath: /app/server/data
+      sizeGB: 1

@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@theme {
+  --color-burgundy: #681629;
+  --color-burgundy-light: #8a2139;
+  --color-ivory: #E8DFD3;
+  --color-obsidian: #101010;
+  --color-obsidian-soft: #171717;
+  --color-silver: #858585;
+  --font-display: "Syne", sans-serif;
+  --font-serif: "Instrument Serif", serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #101010;
+    color: #E8DFD3;
+    font-family: "Inter", system-ui, sans-serif;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #101010;
+    color: #E8DFD3;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #101010;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #681629;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #8a2139;
+  }
+}
+
+.font-display {
+  font-family: "Syne", sans-serif;
+}
+
+.font-editorial {
+  font-family: "Instrument Serif", serif;
+}
+
+.luxury-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(232, 223, 211, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(232, 223, 211, 0.04) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.burgundy-glow {
+  background: radial-gradient(circle at 50% 45%, rgba(104, 22, 41, 0.42), rgba(16, 16, 16, 0) 68%);
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Shimmering luxury button */
+.nw-btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.nw-btn-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(232, 223, 211, 0.28), transparent);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nw-btn-shimmer:hover::after {
+  transform: translateX(100%);
+}

@@ -1,0 +1,80 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
+import fs from 'node:fs';
+import path from 'node:path';
+import { initDatabase } from './db.js';
+import authRoutes from './routes/auth.js';
+import productRoutes from './routes/products.js';
+import wishlistRoutes from './routes/wishlist.js';
+import orderRoutes from './routes/orders.js';
+import storefrontRoutes from './routes/storefront.js';
+import adminRoutes from './routes/admin.js';
+
+initDatabase();
+
+const app = express();
+const PORT = Number(process.env.PORT || 5000);
+
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    contentSecurityPolicy: false,
+  })
+);
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost:5174',
+  'http://localhost:5000',
+  'http://localhost:5001',
+  ...(process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',').map((s) => s.trim()) : []),
+].filter(Boolean);
+
+app.use(
+  cors({
+    origin: (origin, cb) => {
+      if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
+      return cb(new Error('Not allowed by CORS'));
+    },
+    credentials: true,
+  })
+);
+app.use(express.json({ limit: '2mb' }));
+app.use(cookieParser());
+
+const uploadsDir = path.resolve(process.cwd(), 'server', 'uploads');
+fs.mkdirSync(uploadsDir, { recursive: true });
+app.use('/uploads', express.static(uploadsDir));
+
+// API routes
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'ok', brand: 'NEXTWARE', tagline: 'WEAR THE FUTURE.' });
+});
+
+app.use('/api/auth', authRoutes);
+app.use('/api/products', productRoutes);
+app.use('/api/wishlist', wishlistRoutes);
+app.use('/api/orders', orderRoutes);
+app.use('/api/storefront', storefrontRoutes);
+app.use('/api/admin', adminRoutes);
+
+// Serve production Vite build when present
+const distDir = path.resolve(process.cwd(), 'dist');
+if (fs.existsSync(distDir)) {
+  app.use(express.static(distDir));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/uploads') || req.path.startsWith('/images')) return next();
+    res.sendFile(path.join(distDir, 'index.html'));
+  });
+}
+
+app.use((err, _req, res, _next) => {
+  console.error(err);
+  res.status(err.status || 500).json({ error: err.message || 'Internal server error' });
+});
+
+app.listen(PORT, () => {
+  console.log(`NEXTWARE API server listening on http://localhost:${PORT}`);
+});

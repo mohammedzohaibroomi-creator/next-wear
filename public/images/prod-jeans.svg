@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#242424"/>
+      <stop offset="100%" stop-color="#0f0f0f"/>
+    </radialGradient>
+    <linearGradient id="denim" x1="220" y1="140" x2="580" y2="880" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2b2b2f"/>
+      <stop offset="50%" stop-color="#19191c"/>
+      <stop offset="100%" stop-color="#111113"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <!-- Waistband -->
+  <rect x="245" y="135" width="310" height="48" rx="4" fill="#18181b" stroke="#E8DFD3" stroke-opacity="0.35" stroke-width="1.5"/>
+  <!-- Wide-Leg Denim Silhouette -->
+  <path d="M245 183H555L605 875H438L400 420L362 875H195L245 183Z" fill="url(#denim)" stroke="#858585" stroke-opacity="0.45" stroke-width="2"/>
+  <!-- Silver Button & Burgundy Selvedge Stitch -->
+  <circle cx="400" cy="159" r="9" fill="#d4d4d8" stroke="#681629" stroke-width="2"/>
+  <path d="M248 265C285 260 315 232 325 185" stroke="#681629" stroke-width="2.5"/>
+  <path d="M552 265C515 260 485 232 475 185" stroke="#681629" stroke-width="2.5"/>
+  <line x1="400" y1="183" x2="400" y2="335" stroke="#681629" stroke-width="2" stroke-dasharray="6 4"/>
+  <!-- Whiskering & Architectural Knee Seams -->
+  <path d="M225 510H378" stroke="#858585" stroke-opacity="0.35" stroke-width="1.5"/>
+  <path d="M422 510H575" stroke="#858585" stroke-opacity="0.35" stroke-width="1.5"/>
+  <rect x="195" y="852" width="167" height="23" fill="#681629" fill-opacity="0.65"/>
+  <rect x="438" y="852" width="167" height="23" fill="#681629" fill-opacity="0.65"/>
+</svg>
