@@ -10,6 +10,7 @@ import AuthModal from './components/AuthModal';
 import SearchModal from './components/SearchModal';
 import WhatsAppButton from './components/WhatsAppButton';
 import CustomerChatWidget from './components/CustomerChatWidget';
+import MobileBottomNav from './components/MobileBottomNav';
 import HomePage from './pages/HomePage';
 import ShopPage from './pages/ShopPage';
 import CollectionsPage from './pages/CollectionsPage';
@@ -64,7 +65,7 @@ export default function App() {
         <CartProvider>
           <StoreProvider>
             <ScrollToTop />
-            <div className="min-h-screen flex flex-col bg-[#101010] text-[#E8DFD3]">
+            <div className="min-h-screen flex flex-col bg-[#101010] text-[#E8DFD3] pb-16 md:pb-0">
               <Navbar />
               <main className="flex-1">
                 <Routes>
@@ -87,6 +88,7 @@ export default function App() {
               <SearchModal />
               <WhatsAppButton />
               <CustomerChatWidget />
+              <MobileBottomNav />
             </div>
           </StoreProvider>
         </CartProvider>

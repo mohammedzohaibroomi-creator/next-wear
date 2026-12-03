@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
-import { Heart, ShoppingBag, Sparkles } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Heart, ShoppingBag, Sparkles, Zap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useStore } from '../context/StoreContext';
@@ -9,10 +9,13 @@ export default function ProductCard({ product }) {
   const { wishlistIds, toggleWishlist } = useAuth();
   const { addItem } = useCart();
   const { setAuthModalOpen } = useStore();
+  const navigate = useNavigate();
 
   const isSaved = wishlistIds.includes(product.id);
   const primaryImage = product.images?.[0] || '/images/prod-oversized-tee.jpg';
   const secondaryImage = product.images?.[1] || primaryImage;
+  const defaultSize = product.sizes?.[1] || product.sizes?.[0] || 'M';
+  const defaultColor = product.colors?.[0]?.name || 'Midnight Black';
 
   const handleWishlist = async (e) => {
     e.preventDefault();
@@ -24,9 +27,14 @@ export default function ProductCard({ product }) {
   const handleQuickAdd = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    const defaultSize = product.sizes?.[1] || product.sizes?.[0] || 'M';
-    const defaultColor = product.colors?.[0]?.name || 'Midnight Black';
     addItem(product, defaultSize, defaultColor, 1, true);
+  };
+
+  const handleBuyNow = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addItem(product, defaultSize, defaultColor, 1, false);
+    navigate('/checkout');
   };
 
   return (
@@ -76,56 +84,67 @@ export default function ProductCard({ product }) {
         >
           <Heart className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
         </button>
-
-        {/* Quick Add Overlay */}
-        <div className="absolute inset-x-3 bottom-3 translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
-          <button
-            type="button"
-            disabled={product.stock <= 0}
-            onClick={handleQuickAdd}
-            className="w-full py-2.5 rounded-full bg-[#101010]/90 hover:bg-[#681629] text-[#E8DFD3] border border-[#E8DFD3]/20 text-[11px] uppercase tracking-[0.22em] font-semibold flex items-center justify-center gap-2 backdrop-blur-md transition-colors cursor-pointer disabled:opacity-50"
-          >
-            <ShoppingBag className="w-3.5 h-3.5" />
-            {product.stock > 0 ? 'Quick Add' : 'Sold Out'}
-          </button>
-        </div>
       </div>
 
       {/* Product Info */}
-      <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+      <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-2.5">
         <div>
-          <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-[#858585] mb-1">
-            <span>{product.category}</span>
-            <span>{product.gender}</span>
+          <div className="flex items-center justify-between text-[9px] sm:text-[10px] uppercase tracking-[0.18em] text-[#858585] mb-1 gap-1">
+            <span className="truncate">{product.category}</span>
+            <span className="shrink-0">{product.gender}</span>
           </div>
-          <h3 className="text-sm sm:text-base font-medium text-[#E8DFD3] group-hover:text-white line-clamp-1">
+          <h3 className="text-xs sm:text-base font-medium text-[#E8DFD3] group-hover:text-white line-clamp-1">
             {product.name}
           </h3>
-          <p className="text-[11px] text-[#858585] line-clamp-1 mt-0.5">
-            {product.subtitle || 'Sample Product'}
+          <p className="text-[10px] sm:text-[11px] text-[#858585] line-clamp-1 mt-0.5">
+            {product.subtitle || 'Architectural Luxury Fit'}
           </p>
         </div>
 
-        <div className="flex items-center justify-between pt-2 border-t border-white/5">
-          <div className="flex items-baseline gap-2">
-            <span className="font-display text-sm sm:text-base font-bold text-[#E8DFD3]">
-              {formatINR(product.price_inr)}
-            </span>
-            {product.compare_at_inr && (
-              <span className="text-xs text-[#858585] line-through">
-                {formatINR(product.compare_at_inr)}
+        <div className="space-y-2.5 pt-2 border-t border-white/5">
+          <div className="flex items-center justify-between gap-1">
+            <div className="flex items-baseline gap-1.5 flex-wrap">
+              <span className="font-display text-sm sm:text-base font-bold text-[#E8DFD3]">
+                {formatINR(product.price_inr)}
               </span>
-            )}
+              {product.compare_at_inr && (
+                <span className="text-[10px] sm:text-xs text-[#858585] line-through">
+                  {formatINR(product.compare_at_inr)}
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-1 shrink-0">
+              {product.colors?.slice(0, 3).map((c) => (
+                <span
+                  key={c.name}
+                  title={c.name}
+                  className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full border border-white/25"
+                  style={{ backgroundColor: c.hex }}
+                />
+              ))}
+            </div>
           </div>
-          <div className="flex items-center gap-1">
-            {product.colors?.slice(0, 3).map((c) => (
-              <span
-                key={c.name}
-                title={c.name}
-                className="w-3 h-3 rounded-full border border-white/25"
-                style={{ backgroundColor: c.hex }}
-              />
-            ))}
+
+          {/* Mobile & Desktop Action Buttons */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              disabled={product.stock <= 0}
+              onClick={handleQuickAdd}
+              className="w-full py-2 px-2.5 rounded-full bg-[#101010] hover:bg-white/10 text-[#E8DFD3] border border-[#E8DFD3]/20 text-[10px] uppercase tracking-[0.15em] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <ShoppingBag className="w-3 h-3 shrink-0" />
+              <span>{product.stock > 0 ? 'Add to Cart' : 'Sold Out'}</span>
+            </button>
+            <button
+              type="button"
+              disabled={product.stock <= 0}
+              onClick={handleBuyNow}
+              className="w-full py-2 px-2.5 rounded-full bg-[#681629] hover:bg-[#8a2139] text-[#E8DFD3] text-[10px] uppercase tracking-[0.15em] font-semibold flex items-center justify-center gap-1 shadow-[0_6px_16px_rgba(104,22,41,0.4)] transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <Zap className="w-3 h-3 shrink-0" />
+              <span>Buy Now</span>
+            </button>
           </div>
         </div>
       </div>

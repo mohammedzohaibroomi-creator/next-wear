@@ -37,6 +37,7 @@ export default function HomePage() {
   const { config } = useStore();
   const [products, setProducts] = useState([]);
   const [showcaseIndex, setShowcaseIndex] = useState(0);
+  const [catalogTab, setCatalogTab] = useState('featured');
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterMsg, setNewsletterMsg] = useState('');
   const pageRef = useRef(null);
@@ -112,11 +113,35 @@ export default function HomePage() {
     image_url: '/images/editorial-female.jpg',
   };
 
-  const newArrivals = products.filter((p) => p.is_new_arrival).slice(0, 4);
-  const bestSellers = products.filter((p) => p.is_best_seller).slice(0, 4);
-  const trending = products.filter((p) => p.is_trending).slice(0, 4);
+  const newArrivals = products.filter((p) => p.is_new_arrival).slice(0, 8);
+  const bestSellers = products.filter((p) => p.is_best_seller).slice(0, 8);
+  const trending = products.filter((p) => p.is_trending).slice(0, 8);
   const featured3D = products.filter((p) => p.is_featured).slice(0, 5);
   const active3DProduct = featured3D[showcaseIndex] || products[0];
+
+  const catalogTabMap = {
+    featured: {
+      label: 'Featured',
+      items: products.filter((p) => p.is_featured).slice(0, 8),
+      link: '/shop',
+    },
+    bestsellers: {
+      label: 'Best Sellers',
+      items: bestSellers,
+      link: '/shop?tag=bestseller',
+    },
+    trending: {
+      label: 'Trending',
+      items: trending,
+      link: '/shop?tag=trending',
+    },
+    new: {
+      label: 'New Drops',
+      items: newArrivals,
+      link: '/shop?tag=new',
+    },
+  };
+  const activeCatalog = catalogTabMap[catalogTab] || catalogTabMap.featured;
 
   const handleNewsletter = async (e) => {
     e.preventDefault();
@@ -136,7 +161,7 @@ export default function HomePage() {
   return (
     <div ref={pageRef} className="bg-[#101010] text-[#E8DFD3]">
       {/* 1. CINEMATIC HERO */}
-      <section className="hero-section relative min-h-screen flex items-center overflow-hidden pt-20">
+      <section className="hero-section relative min-h-screen flex items-center overflow-hidden pt-28 sm:pt-32">
         {/* Campaign Photography Layer */}
         <div className="absolute inset-0">
           <img
@@ -267,15 +292,6 @@ export default function HomePage() {
                 </button>
               ))}
             </div>
-
-            {active3DProduct && (
-              <Link
-                to={`/product/${active3DProduct.slug}`}
-                className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.26em] text-[#E8DFD3] border-b border-[#681629] pb-1.5 hover:text-[#8a2139] transition-colors"
-              >
-                Inspect Garment Details <ArrowUpRight className="w-4 h-4" />
-              </Link>
-            )}
           </div>
 
           <div className="lg:col-span-7 relative rounded-3xl bg-gradient-to-b from-[#171717] to-[#101010] border border-[#E8DFD3]/10 overflow-hidden shadow-2xl">
@@ -376,86 +392,66 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 5. NEW ARRIVALS */}
-      <section className="reveal-section py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-end justify-between mb-10">
-          <div>
-            <p className="text-xs uppercase tracking-[0.32em] text-[#8a2139] font-semibold">
-              03 / Just Landed
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold mt-1">New Arrivals</h2>
-          </div>
-          <Link
-            to="/shop?tag=new"
-            className="text-xs uppercase tracking-[0.22em] text-[#E8DFD3]/80 hover:text-white flex items-center gap-1"
-          >
-            Shop All New <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {newArrivals.map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
-        </div>
-      </section>
-
-      {/* 6. BEST SELLERS & TRENDING */}
-      <section className="reveal-section py-20 bg-[#131313] border-y border-white/5">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
-          <div>
-            <div className="flex items-end justify-between mb-10">
-              <div>
-                <p className="text-xs uppercase tracking-[0.32em] text-[#8a2139] font-semibold">
-                  04 / Most Coveted
-                </p>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold mt-1">Best Sellers</h2>
-              </div>
-              <Link
-                to="/shop?tag=bestseller"
-                className="text-xs uppercase tracking-[0.22em] text-[#E8DFD3]/80 hover:text-white flex items-center gap-1"
-              >
-                Explore Icons <ArrowRight className="w-4 h-4" />
-              </Link>
+      {/* 5. CURATED CATALOG WITH SEGMENTED FILTER TABS */}
+      <section className="reveal-section py-16 sm:py-20 bg-[#131313] border-y border-white/5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-10">
+            <div>
+              <p className="text-xs uppercase tracking-[0.32em] text-[#8a2139] font-semibold">
+                03 / Curated Drop
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold mt-1">
+                {activeCatalog.label} Silhouettes
+              </h2>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {bestSellers.map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
+
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div
+                role="tablist"
+                aria-label="Catalog filter tabs"
+                className="inline-flex items-center p-1 rounded-full bg-[#101010] border border-white/10 overflow-x-auto no-scrollbar max-w-full"
+              >
+                {Object.entries(catalogTabMap).map(([key, tab]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    aria-selected={catalogTab === key}
+                    onClick={() => setCatalogTab(key)}
+                    className={`shrink-0 px-4 py-2 rounded-full text-[11px] uppercase tracking-[0.18em] font-semibold transition-all cursor-pointer ${
+                      catalogTab === key
+                        ? 'bg-[#681629] text-[#E8DFD3] shadow-[0_4px_16px_rgba(104,22,41,0.45)]'
+                        : 'text-[#858585] hover:text-[#E8DFD3]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              <Link
+                to={activeCatalog.link}
+                className="text-xs uppercase tracking-[0.22em] text-[#E8DFD3]/80 hover:text-white flex items-center gap-1 shrink-0"
+              >
+                View All <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
           </div>
 
-          <div>
-            <div className="flex items-end justify-between mb-10">
-              <div>
-                <p className="text-xs uppercase tracking-[0.32em] text-[#8a2139] font-semibold">
-                  05 / Viral Drop
-                </p>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold mt-1">
-                  Trending Collection
-                </h2>
-              </div>
-              <Link
-                to="/shop?tag=trending"
-                className="text-xs uppercase tracking-[0.22em] text-[#E8DFD3]/80 hover:text-white flex items-center gap-1"
-              >
-                View Trending <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {trending.map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+            {activeCatalog.items.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 7. ABOUT NEXTWEAR + EDITORIAL GALLERY */}
-      <section className="reveal-section py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* 6. ABOUT NEXTWEAR + EDITORIAL GALLERY */}
+      <section className="reveal-section py-20 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-6 space-y-6">
             <p className="text-xs uppercase tracking-[0.32em] text-[#8a2139] font-semibold">
-              06 / Brand Manifesto
+              04 / Brand Manifesto
             </p>
             <h2 className="font-display text-3xl sm:text-5xl font-bold leading-tight">
               Crafted in India. <br />

@@ -1,10 +1,22 @@
 import { useState, useEffect } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Search, User, Heart, ShoppingBag, Menu, X, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useStore } from '../context/StoreContext';
 import { NWMonogramSVG } from './three/NWMonogram3D';
+
+const CATEGORY_STRIP = [
+  { label: 'All Apparel', to: '/shop', cat: null },
+  { label: 'Oversized T-shirts', to: '/shop?category=Oversized%20T-shirts', cat: 'Oversized T-shirts' },
+  { label: 'Premium T-shirts', to: '/shop?category=Premium%20T-shirts', cat: 'Premium T-shirts' },
+  { label: 'Hoodies', to: '/shop?category=Hoodies', cat: 'Hoodies' },
+  { label: 'Shirts', to: '/shop?category=Shirts', cat: 'Shirts' },
+  { label: 'Jeans', to: '/shop?category=Jeans', cat: 'Jeans' },
+  { label: 'Trousers', to: '/shop?category=Trousers', cat: 'Trousers' },
+  { label: 'Jackets', to: '/shop?category=Jackets', cat: 'Jackets' },
+  { label: 'Accessories', to: '/shop?category=Accessories', cat: 'Accessories' },
+];
 
 export default function Navbar() {
   const { user, wishlistIds } = useAuth();
@@ -13,6 +25,8 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  const activeCategory = new URLSearchParams(location.search).get('category');
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -43,8 +57,8 @@ export default function Navbar() {
     <header
       className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${
         scrolled
-          ? 'bg-[#101010]/90 backdrop-blur-xl border-b border-[#E8DFD3]/10 py-3'
-          : 'bg-gradient-to-b from-[#101010]/90 via-[#101010]/45 to-transparent py-4'
+          ? 'bg-[#101010]/95 backdrop-blur-xl border-b border-[#E8DFD3]/12 pt-2.5 pb-2'
+          : 'bg-[#101010]/85 backdrop-blur-lg border-b border-[#E8DFD3]/8 pt-3 pb-2'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
@@ -138,6 +152,30 @@ export default function Navbar() {
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
+        </div>
+      </div>
+
+      {/* Horizontal Scrollable Category Strip */}
+      <div className="border-t border-white/8 mt-2.5 pt-2">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          {CATEGORY_STRIP.map((item) => {
+            const isActive =
+              location.pathname === '/shop' &&
+              ((item.cat === null && !activeCategory) || activeCategory === item.cat);
+            return (
+              <Link
+                key={item.label}
+                to={item.to}
+                className={`shrink-0 px-3.5 py-1.5 rounded-full text-[11px] uppercase tracking-[0.16em] font-medium border transition-all whitespace-nowrap ${
+                  isActive
+                    ? 'bg-[#681629] border-[#681629] text-[#E8DFD3] shadow-[0_4px_14px_rgba(104,22,41,0.45)]'
+                    : 'bg-[#161616]/90 border-white/10 text-[#E8DFD3]/75 hover:text-[#E8DFD3] hover:border-[#681629]/60'
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </div>
       </div>
 
