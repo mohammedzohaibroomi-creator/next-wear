@@ -61,7 +61,7 @@ export default function CustomerChatWidget() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open Customer Live Chat"
-          className="fixed bottom-4 right-4 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-[#681629] hover:bg-[#8a2139] text-[#E8DFD3] shadow-[0_12px_35px_rgba(104,22,41,0.55)] border border-[#E8DFD3]/15 transition-all cursor-pointer"
+          className="fixed bottom-16 right-4 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-[#681629] hover:bg-[#8a2139] text-[#E8DFD3] shadow-[0_12px_35px_rgba(104,22,41,0.55)] border border-[#E8DFD3]/15 transition-all cursor-pointer"
         >
           <MessageCircle className="w-4 h-4" />
           <span className="text-[11px] uppercase tracking-[0.2em] font-semibold">Live Chat</span>
@@ -69,7 +69,7 @@ export default function CustomerChatWidget() {
       )}
 
       {open && (
-        <div className="fixed bottom-4 right-4 z-50 w-[340px] max-w-[calc(100vw-2rem)] rounded-2xl bg-[#141414] border border-[#681629]/70 shadow-2xl overflow-hidden flex flex-col max-h-[460px]">
+        <div className="fixed bottom-16 right-4 z-50 w-[340px] max-w-[calc(100vw-2rem)] rounded-2xl bg-[#141414] border border-[#681629]/70 shadow-2xl overflow-hidden flex flex-col max-h-[460px]">
           <div className="px-4 py-3 bg-[#181214] border-b border-white/10 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#8a2139]" />
