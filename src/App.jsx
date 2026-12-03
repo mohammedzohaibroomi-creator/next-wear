@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  Activity,
   AlertTriangle,
   ArrowUpRight,
   BarChart3,
@@ -25,12 +26,14 @@ import {
   ShoppingBag,
   Sparkles,
   Tag,
+  Terminal,
   Trash2,
   Upload,
   Users,
   X,
 } from 'lucide-react';
 import AIAgentDrawer from './components/AIAgentDrawer';
+import AutomationEnginePanel from './components/AutomationEnginePanel';
 
 const STOREFRONT_URL =
   import.meta.env.VITE_STOREFRONT_URL ||
@@ -555,6 +558,8 @@ export default function App() {
   }
 
   const tabs = [
+    { id: 'cmd', label: 'AI Command Center', icon: Terminal },
+    { id: 'monitor', label: 'Automation Monitor', icon: Activity },
     { id: 'ai', label: 'AI Assistant', icon: Bot },
     { id: 'products', label: 'Products (Add/Edit)', icon: ShoppingBag },
     { id: 'analytics', label: 'Analytics', icon: BarChart3 },
@@ -661,6 +666,16 @@ export default function App() {
             );
           })}
         </div>
+
+        {/* GEMINI AI COMMAND CENTER TAB */}
+        {tab === 'cmd' && (
+          <AutomationEnginePanel mode="command" apiFetch={apiFetch} notify={notify} formatINR={formatINR} />
+        )}
+
+        {/* AUTOMATION MONITOR TAB */}
+        {tab === 'monitor' && (
+          <AutomationEnginePanel mode="monitor" apiFetch={apiFetch} notify={notify} formatINR={formatINR} />
+        )}
 
         {/* AI ASSISTANT TAB */}
         {tab === 'ai' && (
