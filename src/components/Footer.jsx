@@ -112,7 +112,7 @@ export default function Footer() {
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#858585]">
           <p>© {new Date().getFullYear()} NEXTWEAR INDIA PVT. LTD. ALL RIGHTS RESERVED.</p>
           <div className="flex items-center gap-4">
-            <span>UPI • RAZORPAY • COD AVAILABLE</span>
+            <span>CASH ON DELIVERY (COD) INDIA</span>
             <span className="text-[#681629]">●</span>
             <span>WEAR THE FUTURE.</span>
           </div>

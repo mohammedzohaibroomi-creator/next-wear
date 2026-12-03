@@ -214,7 +214,7 @@ export default function HomePage() {
             {/* Trust Strip */}
             <div className="hero-stagger pt-6 flex flex-wrap items-center gap-6 text-[11px] uppercase tracking-[0.2em] text-[#858585]">
               <span className="flex items-center gap-2"><Truck className="w-3.5 h-3.5 text-[#E8DFD3]" /> Express Pan-India</span>
-              <span className="flex items-center gap-2"><Shield className="w-3.5 h-3.5 text-[#E8DFD3]" /> Razorpay & UPI</span>
+              <span className="flex items-center gap-2"><Shield className="w-3.5 h-3.5 text-[#E8DFD3]" /> Cash on Delivery (COD)</span>
               <span className="flex items-center gap-2"><Sparkles className="w-3.5 h-3.5 text-[#E8DFD3]" /> 320–520 GSM Cotton</span>
             </div>
           </div>

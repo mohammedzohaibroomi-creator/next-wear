@@ -1,6 +1,4 @@
 import { Router } from 'express';
-import crypto from 'node:crypto';
-import Razorpay from 'razorpay';
 import { db, serializeOrder } from '../db.js';
 import { optionalAuth, requireAuth } from '../middleware/auth.js';
 
@@ -116,43 +114,6 @@ router.post('/validate-coupon', (req, res) => {
   });
 });
 
-router.post('/razorpay/create', optionalAuth, async (req, res) => {
-  try {
-    const { items, couponCode } = req.body || {};
-    const { total } = computeOrderTotals(items, couponCode);
-    const keyId = process.env.RAZORPAY_KEY_ID;
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
-
-    if (keyId && keySecret) {
-      const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
-      const rzpOrder = await razorpay.orders.create({
-        amount: total * 100,
-        currency: 'INR',
-        receipt: `nw_rcpt_${Date.now()}`,
-      });
-      return res.json({
-        mode: 'live',
-        keyId,
-        razorpayOrderId: rzpOrder.id,
-        amount: rzpOrder.amount,
-        currency: rzpOrder.currency,
-      });
-    }
-
-    // Sandbox Demo Mode when live Razorpay keys are not configured
-    const sandboxOrderId = `order_nw_demo_${crypto.randomBytes(6).toString('hex')}`;
-    return res.json({
-      mode: 'sandbox',
-      keyId: null,
-      razorpayOrderId: sandboxOrderId,
-      amount: total * 100,
-      currency: 'INR',
-    });
-  } catch (err) {
-    res.status(400).json({ error: err.message || 'Unable to initiate payment.' });
-  }
-});
-
 router.post('/', optionalAuth, (req, res) => {
   const {
     customerName,
@@ -161,20 +122,16 @@ router.post('/', optionalAuth, (req, res) => {
     shippingAddress,
     items,
     couponCode,
-    paymentMethod,
-    razorpayOrderId,
-    razorpayPaymentId,
-    razorpaySignature,
-    upiReference,
+    paymentMethod = 'COD',
   } = req.body || {};
 
   if (!customerName || !customerEmail || !customerPhone || !shippingAddress) {
     return res.status(400).json({ error: 'Customer and shipping address details are required.' });
   }
-  if (!['RAZORPAY', 'UPI', 'COD'].includes(paymentMethod)) {
-    return res.status(400).json({ error: 'Unsupported payment method.' });
+  if (paymentMethod !== 'COD') {
+    return res.status(400).json({ error: 'Only Cash on Delivery (COD) is supported.' });
   }
-  if (paymentMethod === 'COD' && getSetting('cod_enabled', 'true') !== 'true') {
+  if (getSetting('cod_enabled', 'true') !== 'true') {
     return res.status(400).json({ error: 'Cash on Delivery is currently disabled.' });
   }
 
@@ -185,52 +142,17 @@ router.post('/', optionalAuth, (req, res) => {
     return res.status(400).json({ error: err.message });
   }
 
-  let paymentStatus = 'pending';
-  if (paymentMethod === 'COD') {
-    paymentStatus = 'cod_pending';
-  } else if (paymentMethod === 'UPI') {
-    if (!upiReference || String(upiReference).trim().length < 4) {
-      return res.status(400).json({ error: 'Valid UPI ID or transaction reference is required.' });
-    }
-    paymentStatus = 'paid';
-  } else if (paymentMethod === 'RAZORPAY') {
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
-    if (keySecret) {
-      if (!razorpayOrderId || !razorpayPaymentId || !razorpaySignature) {
-        return res.status(400).json({ error: 'Incomplete Razorpay payment verification payload.' });
-      }
-      const expectedSig = crypto
-        .createHmac('sha256', keySecret)
-        .update(`${razorpayOrderId}|${razorpayPaymentId}`)
-        .digest('hex');
-      if (expectedSig !== razorpaySignature) {
-        return res.status(400).json({ error: 'Razorpay signature verification failed.' });
-      }
-      paymentStatus = 'paid';
-    } else {
-      // Sandbox verification
-      paymentStatus = razorpayPaymentId ? 'paid' : 'pending';
-    }
-  }
-
+  const paymentStatus = 'cod_pending';
   const orderNumber = `NW-2026-${Math.floor(1000 + Math.random() * 9000)}${String(Date.now()).slice(-2)}`;
   const timestampIst = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST';
   const initialEvents = [
     {
       status: 'Placed',
       time: timestampIst,
-      note:
-        paymentMethod === 'COD'
-          ? 'Cash on Delivery order placed.'
-          : paymentMethod === 'UPI'
-          ? `Paid via UPI (${String(upiReference).trim()}).`
-          : 'Paid securely via Razorpay Checkout.',
+      note: 'Cash on Delivery (COD) order placed.',
     },
-    ...(paymentStatus === 'paid'
-      ? [{ status: 'Confirmed', time: timestampIst, note: 'Payment verified. Queued for Mumbai Atelier dispatch.' }]
-      : []),
   ];
-  const initialStatus = paymentStatus === 'paid' ? 'Confirmed' : 'Placed';
+  const initialStatus = 'Placed';
 
   try {
     db.exec('BEGIN');
@@ -273,11 +195,11 @@ router.post('/', optionalAuth, (req, res) => {
         totals.shipping,
         totals.total,
         totals.validCoupon,
-        paymentMethod,
+        'COD',
         paymentStatus,
-        razorpayOrderId || null,
-        razorpayPaymentId || null,
-        upiReference ? String(upiReference).trim() : null,
+        null,
+        null,
+        null,
         initialStatus,
         JSON.stringify(initialEvents)
       );

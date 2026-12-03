@@ -369,7 +369,7 @@ export default function ProductDetailPage() {
               </div>
               <div className="flex items-center gap-2.5">
                 <ShieldCheck className="w-4 h-4 text-[#8a2139]" />
-                <span>Razorpay, UPI (GPay / PhonePe) &amp; Cash on Delivery supported</span>
+                <span>Cash on Delivery (COD) available across India</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <Check className="w-4 h-4 text-[#8a2139]" />

@@ -11,7 +11,7 @@ export default function CustomerChatWidget() {
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
-      text: 'Welcome to NEXTWEAR Live Concierge. Ask about sizing (XS–XXL), order tracking, UPI/COD, or type a message to reach our Hyderabad Atelier (+91 70139 28603 / +91 83338 50878).',
+      text: 'Welcome to NEXTWEAR Live Concierge. Ask about sizing (XS–XXL), order tracking, Cash on Delivery (COD), or type a message to reach our Hyderabad Atelier (+91 70139 28603 / +91 83338 50878).',
     },
   ]);
 
@@ -32,10 +32,8 @@ export default function CustomerChatWidget() {
     } else if (lower.includes('track') || lower.includes('order')) {
       reply =
         'You can track your shipment live anytime on the Track Order page using your NW-2026-XXXX order ID.';
-    } else if (lower.includes('cod') || lower.includes('pay') || lower.includes('upi')) {
-      reply = `We support Razorpay Cards/Netbanking, Instant UPI, and ${
-        config.codEnabled ? 'Cash on Delivery (COD) across India' : 'prepaid express checkout'
-      }. Free shipping applies above ₹${config.freeShippingThresholdInr || 4999}.`;
+    } else if (lower.includes('cod') || lower.includes('pay') || lower.includes('cash')) {
+      reply = `We offer Cash on Delivery (COD) across India. Free shipping applies above ₹${config.freeShippingThresholdInr || 4999}.`;
     } else {
       // Forward inquiry straight to Admin Portal WhatsApp & Records tab
       apiFetch('/api/storefront/contact', {

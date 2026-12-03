@@ -2,10 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   CheckCircle2,
-  CreditCard,
-  Lock,
   ShieldCheck,
-  Smartphone,
   Tag,
   Truck,
 } from 'lucide-react';
@@ -49,9 +46,6 @@ export default function CheckoutPage() {
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [couponError, setCouponError] = useState('');
 
-  const [paymentMethod, setPaymentMethod] = useState('RAZORPAY');
-  const [upiId, setUpiId] = useState('');
-  const [sandboxModal, setSandboxModal] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [confirmedOrder, setConfirmedOrder] = useState(null);
@@ -76,7 +70,7 @@ export default function CheckoutPage() {
     }
   };
 
-  const finalizeOrder = async (extraPayment = {}) => {
+  const finalizeOrder = async () => {
     setSubmitting(true);
     setError('');
     try {
@@ -99,8 +93,7 @@ export default function CheckoutPage() {
             color: i.color,
           })),
           couponCode: appliedCoupon?.code || null,
-          paymentMethod,
-          ...extraPayment,
+          paymentMethod: 'COD',
         }),
       });
       clearCart();
@@ -118,65 +111,7 @@ export default function CheckoutPage() {
 
     if (items.length === 0) return;
 
-    if (paymentMethod === 'COD') {
-      await finalizeOrder();
-      return;
-    }
-
-    if (paymentMethod === 'UPI') {
-      if (!upiId.includes('@')) {
-        setError('Please enter a valid UPI ID (e.g., name@okaxis or 7013928603@ybl).');
-        return;
-      }
-      await finalizeOrder({ upiReference: `UPI-${upiId.trim()}-${Date.now().toString().slice(-4)}` });
-      return;
-    }
-
-    // Razorpay
-    setSubmitting(true);
-    try {
-      const rzp = await apiFetch('/api/orders/razorpay/create', {
-        method: 'POST',
-        body: JSON.stringify({
-          items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
-          couponCode: appliedCoupon?.code || null,
-        }),
-      });
-
-      if (rzp.mode === 'live' && window.Razorpay) {
-        const options = {
-          key: rzp.keyId,
-          amount: rzp.amount,
-          currency: rzp.currency,
-          name: 'NEXTWEAR',
-          description: 'WEAR THE FUTURE.',
-          order_id: rzp.razorpayOrderId,
-          prefill: {
-            name: form.customerName,
-            email: form.customerEmail,
-            contact: form.customerPhone,
-          },
-          theme: { color: '#681629' },
-          handler: async (response) => {
-            await finalizeOrder({
-              razorpayOrderId: response.razorpay_order_id,
-              razorpayPaymentId: response.razorpay_payment_id,
-              razorpaySignature: response.razorpay_signature,
-            });
-          },
-        };
-        const instance = new window.Razorpay(options);
-        instance.open();
-        setSubmitting(false);
-      } else {
-        // Sandbox Demo Razorpay Checkout
-        setSandboxModal(rzp);
-        setSubmitting(false);
-      }
-    } catch (err) {
-      setError(err.message);
-      setSubmitting(false);
-    }
+    await finalizeOrder();
   };
 
   if (confirmedOrder) {
@@ -332,97 +267,23 @@ export default function CheckoutPage() {
             {/* Payment Method */}
             <div className="p-6 sm:p-8 rounded-3xl bg-[#141414] border border-white/10 space-y-5">
               <h2 className="font-display text-lg uppercase tracking-[0.18em] flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-[#8a2139]" /> 02. Payment Gateway
+                <ShieldCheck className="w-5 h-5 text-[#8a2139]" /> 02. Payment Method
               </h2>
 
-              <div className="space-y-3">
-                <label
-                  className={`flex items-start gap-4 p-4 rounded-2xl border cursor-pointer transition-colors ${
-                    paymentMethod === 'RAZORPAY'
-                      ? 'bg-[#681629]/20 border-[#681629]'
-                      : 'bg-[#101010] border-white/10'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="payment"
-                    checked={paymentMethod === 'RAZORPAY'}
-                    onChange={() => setPaymentMethod('RAZORPAY')}
-                    className="mt-1 accent-[#681629]"
-                  />
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-semibold flex items-center gap-2">
-                        <CreditCard className="w-4 h-4 text-[#8a2139]" /> Razorpay Secure (Cards / Netbanking / Wallets)
-                      </span>
-                      <span className="text-[10px] uppercase tracking-widest px-2 py-0.5 rounded bg-white/10 text-[#E8DFD3]">
-                        {config.razorpayMode === 'live' ? 'Live' : 'Sandbox'}
-                      </span>
-                    </div>
-                    <p className="text-xs text-[#858585] mt-1">
-                      256-bit encrypted checkout powered by Razorpay India.
-                    </p>
-                  </div>
-                </label>
-
-                <label
-                  className={`flex items-start gap-4 p-4 rounded-2xl border cursor-pointer transition-colors ${
-                    paymentMethod === 'UPI'
-                      ? 'bg-[#681629]/20 border-[#681629]'
-                      : 'bg-[#101010] border-white/10'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="payment"
-                    checked={paymentMethod === 'UPI'}
-                    onChange={() => setPaymentMethod('UPI')}
-                    className="mt-1 accent-[#681629]"
-                  />
-                  <div className="flex-1 space-y-3">
-                    <div>
-                      <span className="text-sm font-semibold flex items-center gap-2">
-                        <Smartphone className="w-4 h-4 text-[#8a2139]" /> Instant UPI (GPay / PhonePe / Paytm / BHIM)
-                      </span>
-                      <p className="text-xs text-[#858585] mt-1">
-                        Zero convenience fee. Enter your VPA / UPI ID for instant approval.
-                      </p>
-                    </div>
-                    {paymentMethod === 'UPI' && (
-                      <input
-                        type="text"
-                        value={upiId}
-                        onChange={(e) => setUpiId(e.target.value)}
-                        placeholder="yourname@okaxis or 7013928603@ybl"
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#101010] border border-white/15 text-xs focus:outline-none focus:border-[#681629]"
-                      />
-                    )}
-                  </div>
-                </label>
-
-                {config.codEnabled && (
-                  <label
-                    className={`flex items-start gap-4 p-4 rounded-2xl border cursor-pointer transition-colors ${
-                      paymentMethod === 'COD'
-                        ? 'bg-[#681629]/20 border-[#681629]'
-                        : 'bg-[#101010] border-white/10'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="payment"
-                      checked={paymentMethod === 'COD'}
-                      onChange={() => setPaymentMethod('COD')}
-                      className="mt-1 accent-[#681629]"
-                    />
-                    <div className="flex-1">
-                      <span className="text-sm font-semibold">Cash on Delivery (COD)</span>
-                      <p className="text-xs text-[#858585] mt-1">
-                        Pay by cash or UPI QR to the courier upon doorstep delivery.
-                      </p>
-                    </div>
-                  </label>
-                )}
+              <div className="flex items-start gap-4 p-4 rounded-2xl border bg-[#681629]/20 border-[#681629]">
+                <input
+                  type="radio"
+                  name="payment"
+                  checked={true}
+                  readOnly
+                  className="mt-1 accent-[#681629]"
+                />
+                <div className="flex-1">
+                  <span className="text-sm font-semibold">Cash on Delivery (COD)</span>
+                  <p className="text-xs text-[#858585] mt-1">
+                    Pay in cash upon doorstep delivery anywhere in India. No online payment required.
+                  </p>
+                </div>
               </div>
 
               {error && (
@@ -515,64 +376,13 @@ export default function CheckoutPage() {
                 disabled={submitting}
                 className="nw-btn-shimmer w-full py-4 rounded-full bg-[#681629] hover:bg-[#8a2139] text-xs uppercase tracking-[0.26em] font-bold flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
               >
-                <Lock className="w-4 h-4" />
-                {submitting
-                  ? 'Processing...'
-                  : paymentMethod === 'COD'
-                  ? `Place COD Order • ${formatINR(total)}`
-                  : `Pay ${formatINR(total)}`}
+                <Truck className="w-4 h-4" />
+                {submitting ? 'Placing Order...' : `Place COD Order • ${formatINR(total)}`}
               </button>
             </div>
           </div>
         </form>
       </div>
-
-      {/* Sandbox Razorpay Modal */}
-      {sandboxModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="fixed inset-0 bg-black/85 backdrop-blur-md" />
-          <div className="relative z-10 w-full max-w-md rounded-2xl bg-[#161616] border border-[#681629] p-6 space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.25em] text-[#8a2139] font-bold">
-                  Razorpay Sandbox Simulator
-                </p>
-                <h3 className="font-display text-xl font-bold mt-1">NEXTWEAR India</h3>
-              </div>
-              <span className="font-display text-lg font-bold">
-                {formatINR(sandboxModal.amount / 100)}
-              </span>
-            </div>
-            <p className="text-xs text-[#858585] leading-relaxed">
-              Live Razorpay keys are not configured in <code>.env</code>, so this runs in secure
-              test mode for order <code className="text-[#E8DFD3]">{sandboxModal.razorpayOrderId}</code>.
-            </p>
-            <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={() => setSandboxModal(null)}
-                className="flex-1 py-3 rounded-full border border-white/15 text-xs uppercase tracking-widest cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const orderId = sandboxModal.razorpayOrderId;
-                  setSandboxModal(null);
-                  finalizeOrder({
-                    razorpayOrderId: orderId,
-                    razorpayPaymentId: `pay_nw_demo_${Date.now().toString().slice(-6)}`,
-                  });
-                }}
-                className="flex-1 py-3 rounded-full bg-[#681629] hover:bg-[#8a2139] text-xs uppercase tracking-widest font-semibold cursor-pointer"
-              >
-                Simulate Success
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

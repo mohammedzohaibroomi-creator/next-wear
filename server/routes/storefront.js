@@ -21,8 +21,6 @@ router.get('/config', (_req, res) => {
     whatsappNumber: settings.whatsapp_number || '917013928603',
     freeShippingThresholdInr: Number(settings.free_shipping_threshold_inr || 4999),
     standardShippingInr: Number(settings.standard_shipping_inr || 199),
-    razorpayKeyId: process.env.RAZORPAY_KEY_ID || null,
-    razorpayMode: process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET ? 'live' : 'sandbox',
     reviews,
   });
 });

@@ -10,8 +10,6 @@ export function StoreProvider({ children }) {
     whatsappNumber: '917013928603',
     freeShippingThresholdInr: 4999,
     standardShippingInr: 199,
-    razorpayKeyId: null,
-    razorpayMode: 'sandbox',
     reviews: [],
   });
 
