@@ -11,7 +11,7 @@ export default function CustomerChatWidget() {
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
-      text: 'Welcome to NEXTWARE Live Concierge. Ask about sizing (XS–XXL), order tracking, UPI/COD, or type a message to reach our Hyderabad Atelier (+91 70139 28603 / +91 83338 50878).',
+      text: 'Welcome to NEXTWEAR Live Concierge. Ask about sizing (XS–XXL), order tracking, UPI/COD, or type a message to reach our Hyderabad Atelier (+91 70139 28603 / +91 83338 50878).',
     },
   ]);
 
@@ -75,7 +75,7 @@ export default function CustomerChatWidget() {
               <Sparkles className="w-4 h-4 text-[#8a2139]" />
               <div>
                 <p className="font-display text-xs font-bold uppercase tracking-wider">
-                  NEXTWARE Live Concierge
+                  NEXTWEAR Live Concierge
                 </p>
                 <p className="text-[10px] text-emerald-400">● Online • Hyderabad Atelier</p>
               </div>
@@ -110,7 +110,7 @@ export default function CustomerChatWidget() {
               Track Order
             </Link>
             <a
-              href={`https://wa.me/${waPhone}?text=${encodeURIComponent('Hi NEXTWARE, I need live assistance.')}`}
+              href={`https://wa.me/${waPhone}?text=${encodeURIComponent('Hi NEXTWEAR, I need live assistance.')}`}
               target="_blank"
               rel="noreferrer"
               className="text-emerald-400 hover:underline font-medium"

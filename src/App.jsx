@@ -28,7 +28,7 @@ function AdminPortalRedirect() {
         <p className="text-xs uppercase tracking-[0.28em] text-[#8a2139] font-semibold">
           Separate Owner Portal
         </p>
-        <h1 className="font-display text-2xl font-bold">NEXTWARE Admin Operations</h1>
+        <h1 className="font-display text-2xl font-bold">NEXTWEAR Admin Operations</h1>
         <p className="text-xs text-[#858585] leading-relaxed">
           The Admin Portal runs as a separate linked site from the customer storefront. Open it directly below:
         </p>

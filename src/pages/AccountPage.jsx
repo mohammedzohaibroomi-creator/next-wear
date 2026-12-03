@@ -35,7 +35,7 @@ export default function AccountPage() {
         <UserIcon className="w-12 h-12 text-[#8a2139] mx-auto" />
         <h1 className="font-display text-3xl font-bold">Member Access Required</h1>
         <p className="text-sm text-[#858585] max-w-md mx-auto">
-          Sign in to view your NEXTWARE order history, saved wishlist pieces, and express checkout details.
+          Sign in to view your NEXTWEAR order history, saved wishlist pieces, and express checkout details.
         </p>
         <button
           type="button"
@@ -55,7 +55,7 @@ export default function AccountPage() {
         <div className="p-6 sm:p-8 rounded-3xl bg-[#141414] border border-white/10 flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-xs uppercase tracking-[0.28em] text-[#8a2139] font-semibold">
-              {user.role === 'admin' ? 'Administrator Account' : 'NEXTWARE Member'}
+              {user.role === 'admin' ? 'Administrator Account' : 'NEXTWEAR Member'}
             </p>
             <h1 className="font-display text-2xl sm:text-3xl font-bold mt-1">{user.name}</h1>
             <p className="text-xs text-[#858585] mt-1">

@@ -53,7 +53,7 @@ export default function Navbar() {
           <NWMonogramSVG className="w-9 h-7 transition-transform duration-500 group-hover:scale-105" />
           <div className="leading-none">
             <span className="font-display text-lg sm:text-xl tracking-[0.24em] font-extrabold text-[#E8DFD3]">
-              NEXTWARE
+              NEXTWEAR
             </span>
             <span className="block text-[9px] tracking-[0.36em] text-[#858585] uppercase mt-0.5">
               WEAR THE FUTURE.

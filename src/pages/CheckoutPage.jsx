@@ -148,7 +148,7 @@ export default function CheckoutPage() {
           key: rzp.keyId,
           amount: rzp.amount,
           currency: rzp.currency,
-          name: 'NEXTWARE',
+          name: 'NEXTWEAR',
           description: 'WEAR THE FUTURE.',
           order_id: rzp.razorpayOrderId,
           prefill: {
@@ -537,7 +537,7 @@ export default function CheckoutPage() {
                 <p className="text-[10px] uppercase tracking-[0.25em] text-[#8a2139] font-bold">
                   Razorpay Sandbox Simulator
                 </p>
-                <h3 className="font-display text-xl font-bold mt-1">NEXTWARE India</h3>
+                <h3 className="font-display text-xl font-bold mt-1">NEXTWEAR India</h3>
               </div>
               <span className="font-display text-lg font-bold">
                 {formatINR(sandboxModal.amount / 100)}

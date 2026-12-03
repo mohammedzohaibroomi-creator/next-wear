@@ -31,7 +31,7 @@ export default function PoliciesPage() {
         <section id="privacy" className="p-7 rounded-3xl bg-[#141414] border border-white/10 space-y-3">
           <h2 className="font-display text-xl font-bold">Privacy &amp; Payment Security</h2>
           <p className="text-sm text-[#858585] leading-relaxed">
-            NEXTWARE processes online card and UPI transactions exclusively through PCI-DSS Level 1
+            NEXTWEAR processes online card and UPI transactions exclusively through PCI-DSS Level 1
             compliant Razorpay endpoints. We never store raw card numbers or secret gateway tokens on
             client browsers, and customer account credentials are secured with salted bcrypt hashing
             and HttpOnly session cookies.

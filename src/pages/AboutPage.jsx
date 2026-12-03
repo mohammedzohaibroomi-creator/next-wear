@@ -8,14 +8,14 @@ export default function AboutPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-6 space-y-6">
             <p className="text-xs uppercase tracking-[0.32em] text-[#8a2139] font-semibold">
-              About NEXTWARE
+              About NEXTWEAR
             </p>
             <h1 className="font-display text-4xl sm:text-6xl font-extrabold leading-tight">
               WEAR THE <br />
               <span className="font-editorial italic font-normal text-[#E8DFD3]/90">FUTURE.</span>
             </h1>
             <p className="text-sm sm:text-base text-[#858585] leading-relaxed">
-              Born in Hyderabad’s Borabanda design studio, NEXTWARE was founded to bridge European
+              Born in Hyderabad’s Borabanda design studio, NEXTWEAR was founded to bridge European
               couture restraint, athletic engineering, and bold Indian metropolitan streetwear. Every
               capsule is produced in small numbered batches using bespoke 320–520GSM cotton mills
               and custom anodized hardware.
@@ -30,7 +30,7 @@ export default function AboutPage() {
           <div className="lg:col-span-6">
             <img
               src="/images/hero-campaign.jpg"
-              alt="NEXTWARE Studio Campaign"
+              alt="NEXTWEAR Studio Campaign"
               className="rounded-3xl border border-white/10 object-cover aspect-[16/11] w-full"
             />
           </div>

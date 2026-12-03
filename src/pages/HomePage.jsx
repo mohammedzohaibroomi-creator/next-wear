@@ -90,7 +90,7 @@ export default function HomePage() {
     config.banners?.find((b) => b.position === 'hero') || {
       title: 'WEAR THE FUTURE.',
       subtitle:
-        'NEXTWARE FW26 — Engineered in India for the New Vanguard. Precision tailoring meets architectural streetwear.',
+        'NEXTWEAR FW26 — Engineered in India for the New Vanguard. Precision tailoring meets architectural streetwear.',
       cta_text: 'SHOP NOW',
       cta_link: '/shop',
       image_url: '/images/hero-campaign.jpg',
@@ -141,7 +141,7 @@ export default function HomePage() {
         <div className="absolute inset-0">
           <img
             src={heroBanner.image_url}
-            alt="NEXTWARE FW26 Campaign Models"
+            alt="NEXTWEAR FW26 Campaign Models"
             className="hero-bg-parallax w-full h-full object-cover object-center scale-105 opacity-75"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#101010] via-[#101010]/70 to-[#681629]/30" />
@@ -216,7 +216,7 @@ export default function HomePage() {
         <div className="animate-marquee text-xs uppercase tracking-[0.32em] text-[#E8DFD3]/75">
           {[...Array(4)].map((_, idx) => (
             <span key={idx} className="flex items-center gap-8 mx-4">
-              <span>NEXTWARE FW26</span>
+              <span>NEXTWEAR FW26</span>
               <span className="text-[#681629]">◆</span>
               <span>WEAR THE FUTURE.</span>
               <span className="text-[#681629]">◆</span>
@@ -240,7 +240,7 @@ export default function HomePage() {
               3D Rotating <span className="font-editorial italic font-normal text-[#E8DFD3]/90">Silhouette</span> Vault
             </h2>
             <p className="text-sm text-[#858585] leading-relaxed">
-              Inspect flagship NEXTWARE silhouettes suspended in our WebGL studio. Drag to orbit in
+              Inspect flagship NEXTWEAR silhouettes suspended in our WebGL studio. Drag to orbit in
               360° or switch pieces below to preview our signature burgundy and obsidian drops.
             </p>
 
@@ -450,7 +450,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 7. ABOUT NEXTWARE + EDITORIAL GALLERY */}
+      {/* 7. ABOUT NEXTWEAR + EDITORIAL GALLERY */}
       <section className="reveal-section py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-6 space-y-6">
@@ -462,7 +462,7 @@ export default function HomePage() {
               <span className="font-editorial italic font-normal">Engineered for Tomorrow.</span>
             </h2>
             <p className="text-sm sm:text-base text-[#858585] leading-relaxed">
-              NEXTWARE merges high-density Indian Supima cotton mills with brutalist architectural
+              NEXTWEAR merges high-density Indian Supima cotton mills with brutalist architectural
               tailoring. Every silhouette is cut for dramatic drape, breathable luxury in tropical
               cities, and unmistakable presence under night lights.
             </p>
@@ -491,13 +491,13 @@ export default function HomePage() {
           <div className="lg:col-span-6 grid grid-cols-2 gap-4">
             <img
               src="/images/editorial-male.jpg"
-              alt="NEXTWARE Editorial Look 01"
+              alt="NEXTWEAR Editorial Look 01"
               loading="lazy"
               className="rounded-2xl aspect-[3/4] object-cover border border-white/10 translate-y-4"
             />
             <img
               src="/images/editorial-female.jpg"
-              alt="NEXTWARE Editorial Look 02"
+              alt="NEXTWEAR Editorial Look 02"
               loading="lazy"
               className="rounded-2xl aspect-[3/4] object-cover border border-white/10 -translate-y-4"
             />
@@ -550,7 +550,7 @@ export default function HomePage() {
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-3">
               <Instagram className="w-5 h-5 text-[#8a2139]" />
-              <h2 className="font-display text-2xl sm:text-3xl font-bold">@NEXTWARE.IN</h2>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold">@NEXTWEAR.IN</h2>
             </div>
             <span className="text-xs uppercase tracking-[0.22em] text-[#858585]">
               Tag #WearTheFuture
@@ -574,7 +574,7 @@ export default function HomePage() {
               >
                 <img
                   src={img}
-                  alt={`NEXTWARE Instagram Look ${i + 1}`}
+                  alt={`NEXTWEAR Instagram Look ${i + 1}`}
                   loading="lazy"
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                 />
@@ -596,7 +596,7 @@ export default function HomePage() {
               Unlock Early Drop Codes &amp; 15% Off
             </h2>
             <p className="text-sm text-[#858585]">
-              Join the NEXTWARE archive list for capsule releases, Mumbai pop-ups, and use code{' '}
+              Join the NEXTWEAR archive list for capsule releases, Mumbai pop-ups, and use code{' '}
               <code className="text-[#E8DFD3] bg-white/10 px-2 py-0.5 rounded">FUTURE15</code> at checkout.
             </p>
             <form

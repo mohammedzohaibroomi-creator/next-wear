@@ -52,7 +52,7 @@ export default function AuthModal() {
           <NWMonogramSVG className="w-9 h-7" />
           <div>
             <h2 className="font-display text-lg uppercase tracking-[0.2em]">
-              {mode === 'login' ? 'Member Sign In' : 'Join NEXTWARE'}
+              {mode === 'login' ? 'Member Sign In' : 'Join NEXTWEAR'}
             </h2>
             <p className="text-xs text-[#858585]">Access private drops, wishlists & order history.</p>
           </div>

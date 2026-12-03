@@ -15,7 +15,7 @@ export default function Footer() {
             <Link to="/" className="flex items-center gap-3">
               <NWMonogramSVG className="w-11 h-8" />
               <div>
-                <div className="font-display text-2xl tracking-[0.25em] font-extrabold">NEXTWARE</div>
+                <div className="font-display text-2xl tracking-[0.25em] font-extrabold">NEXTWEAR</div>
                 <div className="text-[10px] tracking-[0.35em] text-[#858585] uppercase">
                   WEAR THE FUTURE.
                 </div>
@@ -30,7 +30,7 @@ export default function Footer() {
                 href="https://instagram.com"
                 target="_blank"
                 rel="noreferrer"
-                aria-label="NEXTWARE Instagram"
+                aria-label="NEXTWEAR Instagram"
                 className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center hover:border-[#681629] hover:bg-[#681629]/20 transition-colors"
               >
                 <Instagram className="w-4 h-4" />
@@ -39,7 +39,7 @@ export default function Footer() {
                 href="https://x.com"
                 target="_blank"
                 rel="noreferrer"
-                aria-label="NEXTWARE X"
+                aria-label="NEXTWEAR X"
                 className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center hover:border-[#681629] hover:bg-[#681629]/20 transition-colors"
               >
                 <Twitter className="w-4 h-4" />
@@ -48,7 +48,7 @@ export default function Footer() {
                 href="https://youtube.com"
                 target="_blank"
                 rel="noreferrer"
-                aria-label="NEXTWARE YouTube"
+                aria-label="NEXTWEAR YouTube"
                 className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center hover:border-[#681629] hover:bg-[#681629]/20 transition-colors"
               >
                 <Youtube className="w-4 h-4" />
@@ -81,7 +81,7 @@ export default function Footer() {
               <li><Link to="/contact" className="hover:text-[#E8DFD3]">Hyderabad Concierge</Link></li>
               <li>
                 <a
-                  href={`https://wa.me/${whatsapp}?text=Hi%20NEXTWARE%20Concierge%2C%20I%20need%20assistance.`}
+                  href={`https://wa.me/${whatsapp}?text=Hi%20NEXTWEAR%20Concierge%2C%20I%20need%20assistance.`}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 hover:text-[#E8DFD3]"
@@ -101,7 +101,7 @@ export default function Footer() {
               <li><Link to="/policies#shipping" className="hover:text-[#E8DFD3]">Shipping &amp; Pan-India Dispatch</Link></li>
               <li><Link to="/policies#returns" className="hover:text-[#E8DFD3]">14-Day Exchange & Returns</Link></li>
               <li><Link to="/policies#privacy" className="hover:text-[#E8DFD3]">Privacy & Data Protection</Link></li>
-              <li><Link to="/about" className="hover:text-[#E8DFD3]">About NEXTWARE</Link></li>
+              <li><Link to="/about" className="hover:text-[#E8DFD3]">About NEXTWEAR</Link></li>
             </ul>
             <p className="text-xs text-[#858585] pt-2">
               Flagship Studio: Borabanda, Hyderabad, Telangana 500018 • +91 70139 28603 / +91 83338 50878 • Mon–Sat 11:00–20:00 IST
@@ -110,7 +110,7 @@ export default function Footer() {
         </div>
 
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#858585]">
-          <p>© {new Date().getFullYear()} NEXTWARE INDIA PVT. LTD. ALL RIGHTS RESERVED.</p>
+          <p>© {new Date().getFullYear()} NEXTWEAR INDIA PVT. LTD. ALL RIGHTS RESERVED.</p>
           <div className="flex items-center gap-4">
             <span>UPI • RAZORPAY • COD AVAILABLE</span>
             <span className="text-[#681629]">●</span>

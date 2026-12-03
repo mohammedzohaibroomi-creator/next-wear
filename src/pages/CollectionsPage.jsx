@@ -20,7 +20,7 @@ const CAPSULES = [
     code: '03',
     name: 'Hoodies',
     subtitle: '520 GSM Sculpted French Terry',
-    desc: 'Double-layered architectural hoods, brushed silver aglets, and signature NEXTWARE burgundy washes.',
+    desc: 'Double-layered architectural hoods, brushed silver aglets, and signature NEXTWEAR burgundy washes.',
     image: '/images/prod-hoodie.svg',
   },
   {
@@ -75,7 +75,7 @@ export default function CollectionsPage() {
             </span>
           </h1>
           <p className="text-sm text-[#858585] mt-4 leading-relaxed">
-            Explore every NEXTWARE apparel family across Men’s, Women’s, and Unisex capsules.
+            Explore every NEXTWEAR apparel family across Men’s, Women’s, and Unisex capsules.
           </p>
         </div>
 

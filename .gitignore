@@ -1,6 +1,7 @@
 node_modules
 dist
 .env
+.netlify
 server/data/*.db
 server/data/*.db-*
 server/uploads/*

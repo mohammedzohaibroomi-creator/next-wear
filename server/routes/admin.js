@@ -256,7 +256,7 @@ router.patch('/orders/:id/status', (req, res) => {
     events.push({
       status: orderStatus,
       time: timeIst,
-      note: note || `Status updated to ${orderStatus} by NEXTWARE Ops.`,
+      note: note || `Status updated to ${orderStatus} by NEXTWEAR Ops.`,
     });
   }
 
@@ -271,7 +271,7 @@ router.patch('/orders/:id/status', (req, res) => {
   const digits = String(serialized.customer_phone || '').replace(/\D/g, '');
   const waPhone = digits.length === 10 ? `91${digits}` : digits;
   const itemNames = serialized.items.map((i) => `${i.name} (${i.size})`).join(', ');
-  const whatsappMessage = `Hi ${serialized.customer_name}, your NEXTWARE order ${serialized.order_number} (${itemNames}) is now *${serialized.order_status}*! Track live at http://localhost:5000/track-order?order=${serialized.order_number}`;
+  const whatsappMessage = `Hi ${serialized.customer_name}, your NEXTWEAR order ${serialized.order_number} (${itemNames}) is now *${serialized.order_status}*! Track live at http://localhost:5000/track-order?order=${serialized.order_number}`;
   const whatsappNotifyUrl = waPhone
     ? `https://wa.me/${waPhone}?text=${encodeURIComponent(whatsappMessage)}`
     : null;
@@ -610,7 +610,7 @@ function buildAutoEnrichment(name, priceInr, categoryHint, genderHint) {
       ? 'Men'
       : 'Unisex');
   const subtitle = `FW26 Capsule • ${inferred.fabric.split('•')[0].trim()}`;
-  const description = `${name} is engineered in our Hyderabad Atelier under the NEXTWARE FW26 drop. Crafted from ${inferred.fabric.toLowerCase()}, cut for modern architectural drape across ${gender.toLowerCase()} silhouettes.`;
+  const description = `${name} is engineered in our Hyderabad Atelier under the NEXTWEAR FW26 drop. Crafted from ${inferred.fabric.toLowerCase()}, cut for modern architectural drape across ${gender.toLowerCase()} silhouettes.`;
   const colors = [
     { name: 'Midnight Black', hex: '#101010' },
     { name: 'Burgundy', hex: '#681629' },
@@ -632,7 +632,7 @@ function buildAutoEnrichment(name, priceInr, categoryHint, genderHint) {
 
 // AI Product Auto-Fill Endpoint (from just Name + Price)
 router.post('/ai-autofill', (req, res) => {
-  const { name = 'NEXTWARE Signature Tee', price_inr = 3490, category, gender } = req.body || {};
+  const { name = 'NEXTWEAR Signature Tee', price_inr = 3490, category, gender } = req.body || {};
   res.json(buildAutoEnrichment(String(name).trim(), price_inr, category, gender));
 });
 
@@ -722,7 +722,7 @@ router.post('/ai-agent', (req, res) => {
       db.prepare('DELETE FROM products WHERE id = ?').run(target.id);
       return res.json({
         executedAction: 'product_deleted',
-        reply: `Removed "${target.name}" from your live NEXTWARE storefront catalog.`,
+        reply: `Removed "${target.name}" from your live NEXTWEAR storefront catalog.`,
       });
     }
   }

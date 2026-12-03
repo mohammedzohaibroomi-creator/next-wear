@@ -5,7 +5,7 @@ export default function WhatsAppButton() {
   const { config } = useStore();
   const phone = config.whatsappNumber || '917013928603';
   const href = `https://wa.me/${phone}?text=${encodeURIComponent(
-    'Hello NEXTWARE Concierge, I would like styling or order assistance.'
+    'Hello NEXTWEAR Concierge, I would like styling or order assistance.'
   )}`;
 
   return (

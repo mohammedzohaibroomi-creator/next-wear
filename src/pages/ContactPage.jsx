@@ -32,7 +32,7 @@ export default function ContactPage() {
           <p className="text-xs uppercase tracking-[0.32em] text-[#8a2139] font-semibold">
             Client Concierge
           </p>
-          <h1 className="font-display text-4xl sm:text-5xl font-bold">Contact NEXTWARE</h1>
+          <h1 className="font-display text-4xl sm:text-5xl font-bold">Contact NEXTWEAR</h1>
           <p className="text-sm text-[#858585] leading-relaxed">
             Questions on sizing, express dispatch, bulk studio styling, or private appointments in
             Hyderabad? Reach our concierge team directly.

@@ -50,7 +50,7 @@ app.use('/uploads', express.static(uploadsDir));
 
 // API routes
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', brand: 'NEXTWARE', tagline: 'WEAR THE FUTURE.' });
+  res.json({ status: 'ok', brand: 'NEXTWEAR', tagline: 'WEAR THE FUTURE.' });
 });
 
 app.use('/api/auth', authRoutes);
@@ -76,5 +76,5 @@ app.use((err, _req, res, _next) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`NEXTWARE API server listening on http://localhost:${PORT}`);
+  console.log(`NEXTWEAR API server listening on http://localhost:${PORT}`);
 });

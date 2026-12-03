@@ -134,7 +134,7 @@ function InterlockingNWMesh({ interactive = true }) {
 
 export function NWMonogramSVG({ className = 'w-10 h-10' }) {
   return (
-    <svg viewBox="0 0 64 44" fill="none" className={className} aria-label="NEXTWARE NW Monogram">
+    <svg viewBox="0 0 64 44" fill="none" className={className} aria-label="NEXTWEAR NW Monogram">
       <path
         d="M4 38V6H11.5L23.5 25V6H30.5V38H23L11 19V38H4Z"
         fill="#E8DFD3"
@@ -161,7 +161,7 @@ export default function NWMonogram3D({ className = 'w-full h-full', interactive 
   }
 
   return (
-    <div className={className} aria-label="Interactive 3D NEXTWARE NW Monogram">
+    <div className={className} aria-label="Interactive 3D NEXTWEAR NW Monogram">
       <Canvas
         dpr={[1, 1.5]}
         camera={{ position: [0, 0, 5.4], fov: 42 }}

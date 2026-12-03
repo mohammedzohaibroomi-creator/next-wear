@@ -262,7 +262,7 @@ export default function AdminPage() {
             </div>
             <div>
               <h1 className="font-display text-xl font-bold uppercase tracking-wider">
-                NEXTWARE Admin
+                NEXTWEAR Admin
               </h1>
               <p className="text-xs text-[#858585]">Secure Operations &amp; Inventory Console</p>
             </div>
@@ -299,7 +299,7 @@ export default function AdminPage() {
 
           <p className="text-[11px] text-[#858585] border-t border-white/10 pt-4">
             Local Admin Demo: <code className="text-[#E8DFD3]">admin@nextware.in</code> /{' '}
-            <code className="text-[#E8DFD3]">Admin@Nextware2026</code>
+            <code className="text-[#E8DFD3]">Admin@Nextwear2026</code>
           </p>
         </form>
       </div>
@@ -330,7 +330,7 @@ export default function AdminPage() {
             <p className="text-xs uppercase tracking-[0.3em] text-[#8a2139] font-semibold">
               Command Center
             </p>
-            <h1 className="font-display text-3xl font-bold mt-1">NEXTWARE Admin Dashboard</h1>
+            <h1 className="font-display text-3xl font-bold mt-1">NEXTWEAR Admin Dashboard</h1>
           </div>
           {toast && (
             <div className="px-4 py-2 rounded-full bg-[#681629] text-xs text-[#E8DFD3] shadow-lg">

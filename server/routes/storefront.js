@@ -34,7 +34,7 @@ router.post('/newsletter', (req, res) => {
   }
   const normalized = String(email).trim().toLowerCase();
   db.prepare('INSERT OR IGNORE INTO newsletter_subscribers (email) VALUES (?)').run(normalized);
-  res.json({ ok: true, message: 'Welcome to the NEXTWARE Private Drop List.' });
+  res.json({ ok: true, message: 'Welcome to the NEXTWEAR Private Drop List.' });
 });
 
 router.post('/contact', (req, res) => {

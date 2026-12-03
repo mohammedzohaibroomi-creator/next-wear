@@ -175,7 +175,7 @@ function seedInitialData() {
       'INSERT INTO users (name, email, phone, password_hash, role) VALUES (?, ?, ?, ?, ?)'
     );
     insertUser.run(
-      'NEXTWARE Owner Admin',
+      'NEXTWEAR Owner Admin',
       'mohammedzohaibroomi@gmail.com',
       '+91 70139 28603',
       bcrypt.hashSync('next7013928603', 10),
@@ -299,7 +299,7 @@ function seedInitialData() {
         name: 'NW-05 Sovereign Burgundy Hoodie',
         subtitle: 'Sample Product • 520GSM Double-Fleece Couture',
         description:
-          'Signature NEXTWARE centerpiece crafted in deep burgundy 520GSM French terry. Features a structured double-layer architectural hood, concealed welt pockets, and brushed silver metal aglets.',
+          'Signature NEXTWEAR centerpiece crafted in deep burgundy 520GSM French terry. Features a structured double-layer architectural hood, concealed welt pockets, and brushed silver metal aglets.',
         category: 'Hoodies',
         gender: 'Unisex',
         price_inr: 6990,
@@ -621,7 +621,7 @@ function seedInitialData() {
     `);
     insertBanner.run(
       'WEAR THE FUTURE.',
-      'NEXTWARE FW26 — Engineered in India for the New Vanguard. Precision tailoring meets architectural streetwear.',
+      'NEXTWEAR FW26 — Engineered in India for the New Vanguard. Precision tailoring meets architectural streetwear.',
       'SHOP NOW',
       '/shop',
       '/images/hero-campaign.jpg',
