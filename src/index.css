@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    background-color: #101010;
+    color: #E8DFD3;
+    font-family: "Inter", system-ui, sans-serif;
+  }
+}
+
+.font-display {
+  font-family: "Syne", sans-serif;
+}
