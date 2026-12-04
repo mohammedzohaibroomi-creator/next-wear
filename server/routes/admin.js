@@ -251,7 +251,7 @@ router.get('/orders', (_req, res) => {
   res.json({ orders: rows.map(serializeOrder) });
 });
 
-router.patch('/orders/:id/status', (req, res) => {
+router.patch('/orders/:id/status', async (req, res) => {
   const id = Number(req.params.id);
   const { orderStatus, paymentStatus, note } = req.body || {};
   const existing = db.prepare('SELECT * FROM orders WHERE id = ?').get(id);
@@ -264,40 +264,63 @@ router.patch('/orders/:id/status', (req, res) => {
     events.push({
       status: orderStatus,
       time: timeIst,
-      note: note || `Status updated to ${orderStatus} by NEXTWEAR Ops.`,
+      note:
+        note ||
+        (orderStatus === 'Paid'
+          ? 'UPI Payment verified & confirmed by Next Way Admin.'
+          : orderStatus === 'Rejected'
+          ? 'Payment verification rejected. Contact support with valid UTR/screenshot.'
+          : `Status updated to ${orderStatus} by Next Way Ops.`),
     });
   }
 
   const nextPaymentStatus =
-    nextStatus === 'Delivered' ? 'paid' : paymentStatus || existing.payment_status;
+    nextStatus === 'Paid' || nextStatus === 'Delivered'
+      ? 'paid'
+      : nextStatus === 'Rejected'
+      ? 'failed'
+      : paymentStatus || existing.payment_status;
 
   db.prepare(
     "UPDATE orders SET order_status = ?, payment_status = ?, tracking_events_json = ?, updated_at = datetime('now') WHERE id = ?"
   ).run(nextStatus, nextPaymentStatus, JSON.stringify(events), id);
 
-  // Auto-Billing lifecycle sync: settle invoice on Delivered, void on Cancelled
+  // Auto-Billing lifecycle sync: settle invoice on Paid/Delivered, void on Cancelled/Rejected
   const updated = db.prepare('SELECT * FROM orders WHERE id = ?').get(id);
   createAutoInvoiceForOrder(updated);
-  if (nextStatus === 'Delivered') {
+  if (nextStatus === 'Paid' || nextStatus === 'Delivered') {
     db.prepare(
       "UPDATE invoices SET billing_status = 'settled', settled_at = COALESCE(settled_at, datetime('now')) WHERE order_id = ?"
     ).run(id);
-  } else if (nextStatus === 'Cancelled') {
+  } else if (nextStatus === 'Cancelled' || nextStatus === 'Rejected') {
     db.prepare("UPDATE invoices SET billing_status = 'void' WHERE order_id = ?").run(id);
   }
 
   const serialized = serializeOrder(updated);
 
-  // Build automated Customer WhatsApp tracking notification
+  // Build Customer Notification + optional Meta WhatsApp Cloud delivery if credentials exist
   const digits = String(serialized.customer_phone || '').replace(/\D/g, '');
   const waPhone = digits.length === 10 ? `91${digits}` : digits;
   const itemNames = serialized.items.map((i) => `${i.name} (${i.size})`).join(', ');
-  const whatsappMessage = `Hi ${serialized.customer_name}, your NEXTWEAR order ${serialized.order_number} (${itemNames}) is now *${serialized.order_status}*! Track live at http://localhost:5000/track-order?order=${serialized.order_number}`;
+  const whatsappMessage = `Hi ${serialized.customer_name}, your Next Way order ${serialized.order_number} (₹${Number(serialized.total_inr).toLocaleString('en-IN')} • ${itemNames}) status is now *${serialized.order_status}*! Track live at /track-order?order=${serialized.order_number}`;
   const whatsappNotifyUrl = waPhone
     ? `https://wa.me/${waPhone}?text=${encodeURIComponent(whatsappMessage)}`
     : null;
 
-  res.json({ order: serialized, whatsappNotifyUrl, whatsappMessage });
+  let autoNotifyResult = null;
+  if (waPhone && process.env.WHATSAPP_PHONE_NUMBER_ID && process.env.WHATSAPP_ACCESS_TOKEN) {
+    try {
+      const { sendMetaWhatsAppPayload } = await import('../dist-automation/whatsappClient.js');
+      autoNotifyResult = await sendMetaWhatsAppPayload({
+        toPhone: waPhone,
+        bodyText: whatsappMessage,
+      });
+    } catch {
+      autoNotifyResult = null;
+    }
+  }
+
+  res.json({ order: serialized, whatsappNotifyUrl, whatsappMessage, autoNotifyResult });
 });
 
 // Auto Billing & GST Invoices Ledger

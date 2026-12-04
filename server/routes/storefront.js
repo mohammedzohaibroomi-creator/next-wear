@@ -21,6 +21,8 @@ router.get('/config', (_req, res) => {
     whatsappNumber: settings.whatsapp_number || '917013928603',
     freeShippingThresholdInr: Number(settings.free_shipping_threshold_inr || 4999),
     standardShippingInr: Number(settings.standard_shipping_inr || 199),
+    upiId: (process.env.UPI_VPA || settings.upi_vpa || '8333850878@fam').trim(),
+    upiPayeeName: (process.env.UPI_PAYEE_NAME || settings.upi_payee_name || 'Next Way').trim(),
     reviews,
   });
 });

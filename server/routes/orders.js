@@ -1,12 +1,63 @@
 import { Router } from 'express';
-import { createAutoInvoiceForOrder, db, serializeInvoice, serializeOrder } from '../db.js';
+import crypto from 'node:crypto';
+import path from 'node:path';
+import multer from 'multer';
+import { createAutoInvoiceForOrder, db, serializeInvoice, serializeOrder, UPLOADS_DIR } from '../db.js';
 import { optionalAuth, requireAuth } from '../middleware/auth.js';
 
 const router = Router();
 
+const proofStorage = multer.diskStorage({
+  destination: UPLOADS_DIR,
+  filename: (_req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase() || '.png';
+    cb(null, `upi-proof-${Date.now()}-${crypto.randomBytes(4).toString('hex')}${ext}`);
+  },
+});
+
+const uploadProof = multer({
+  storage: proofStorage,
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (['.jpg', '.jpeg', '.png', '.webp'].includes(ext) || file.mimetype.startsWith('image/')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only JPG, PNG, or WEBP screenshots are allowed.'));
+    }
+  },
+});
+
 function getSetting(key, fallback) {
   const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(key);
   return row ? row.value : fallback;
+}
+
+function getUpiConfig() {
+  const upiId = (process.env.UPI_VPA || getSetting('upi_vpa', '8333850878@fam')).trim();
+  const payeeName = (process.env.UPI_PAYEE_NAME || getSetting('upi_payee_name', 'Next Way')).trim();
+  return { upiId, payeeName };
+}
+
+function buildUpiDeepLink({ upiId, payeeName, amount, orderNumber }) {
+  return `upi://pay?pa=${upiId}&pn=${encodeURIComponent(payeeName)}&am=${Number(amount)}&cu=INR&tn=${encodeURIComponent(orderNumber)}`;
+}
+
+function generateUniqueOrderId() {
+  const istParts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date()); // YYYY-MM-DD
+  const yyyymmdd = istParts.replace(/-/g, '');
+  for (let i = 0; i < 8; i++) {
+    const suffix = String(Math.floor(1000 + Math.random() * 9000));
+    const candidate = `NW-${yyyymmdd}-${suffix}`;
+    const exists = db.prepare('SELECT id FROM orders WHERE order_number = ?').get(candidate);
+    if (!exists) return candidate;
+  }
+  return `NW-${yyyymmdd}-${String(Date.now()).slice(-4)}`;
 }
 
 function computeOrderTotals(items, couponCode) {
@@ -114,24 +165,31 @@ router.post('/validate-coupon', (req, res) => {
   });
 });
 
+router.post('/payment-proof-upload', uploadProof.single('screenshot'), (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ error: 'Payment screenshot file is required.' });
+  }
+  res.status(201).json({ url: `/uploads/${req.file.filename}` });
+});
+
 router.post('/', optionalAuth, (req, res) => {
   const {
     customerName,
-    customerEmail,
+    customerEmail = '',
     customerPhone,
     shippingAddress,
     items,
     couponCode,
-    paymentMethod = 'COD',
+    paymentMethod = 'UPI',
   } = req.body || {};
 
-  if (!customerName || !customerEmail || !customerPhone || !shippingAddress) {
-    return res.status(400).json({ error: 'Customer and shipping address details are required.' });
+  if (!customerName || !customerPhone || !shippingAddress) {
+    return res.status(400).json({ error: 'Customer name, phone, and shipping address are required.' });
   }
-  if (paymentMethod !== 'COD') {
-    return res.status(400).json({ error: 'Only Cash on Delivery (COD) is supported.' });
+  if (!['UPI', 'COD'].includes(paymentMethod)) {
+    return res.status(400).json({ error: 'Unsupported payment method. Use UPI QR or COD.' });
   }
-  if (getSetting('cod_enabled', 'true') !== 'true') {
+  if (paymentMethod === 'COD' && getSetting('cod_enabled', 'true') !== 'true') {
     return res.status(400).json({ error: 'Cash on Delivery is currently disabled.' });
   }
 
@@ -142,17 +200,27 @@ router.post('/', optionalAuth, (req, res) => {
     return res.status(400).json({ error: err.message });
   }
 
-  const paymentStatus = 'cod_pending';
-  const orderNumber = `NW-2026-${Math.floor(1000 + Math.random() * 9000)}${String(Date.now()).slice(-2)}`;
+  const orderNumber = generateUniqueOrderId();
+  const { upiId, payeeName } = getUpiConfig();
+  const upiDeepLink =
+    paymentMethod === 'UPI'
+      ? buildUpiDeepLink({ upiId, payeeName, amount: totals.total, orderNumber })
+      : null;
+
+  const paymentStatus = paymentMethod === 'COD' ? 'cod_pending' : 'pending';
+  const initialStatus = paymentMethod === 'COD' ? 'Placed' : 'Pending';
   const timestampIst = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST';
   const initialEvents = [
     {
-      status: 'Placed',
+      status: initialStatus,
       time: timestampIst,
-      note: 'Cash on Delivery (COD) order placed.',
+      note:
+        paymentMethod === 'COD'
+          ? 'Cash on Delivery (COD) order placed.'
+          : `UPI QR generated for ₹${totals.total.toLocaleString('en-IN')} (${upiId}). Awaiting customer payment proof.`,
     },
   ];
-  const initialStatus = 'Placed';
+  const resolvedEmail = String(customerEmail || '').trim().toLowerCase() || `guest-${orderNumber.toLowerCase()}@nextway.in`;
 
   try {
     db.exec('BEGIN');
@@ -186,7 +254,7 @@ router.post('/', optionalAuth, (req, res) => {
         orderNumber,
         req.user ? req.user.id : null,
         String(customerName).trim(),
-        String(customerEmail).trim().toLowerCase(),
+        resolvedEmail,
         String(customerPhone).trim(),
         JSON.stringify(shippingAddress),
         JSON.stringify(totals.resolvedItems),
@@ -195,11 +263,11 @@ router.post('/', optionalAuth, (req, res) => {
         totals.shipping,
         totals.total,
         totals.validCoupon,
-        'COD',
+        paymentMethod,
         paymentStatus,
         null,
         null,
-        null,
+        upiDeepLink,
         initialStatus,
         JSON.stringify(initialEvents)
       );
@@ -207,11 +275,66 @@ router.post('/', optionalAuth, (req, res) => {
     db.exec('COMMIT');
     const created = db.prepare('SELECT * FROM orders WHERE id = ?').get(insertResult.lastInsertRowid);
     const invoice = createAutoInvoiceForOrder(created);
-    res.status(201).json({ order: serializeOrder(created), invoice });
+    res.status(201).json({
+      order: serializeOrder(created),
+      invoice,
+      upiDeepLink,
+      upiId,
+      payeeName,
+      amount: totals.total,
+    });
   } catch (err) {
     db.exec('ROLLBACK');
     res.status(400).json({ error: err.message || 'Could not place order.' });
   }
+});
+
+router.post('/:orderNumber/submit-payment', (req, res) => {
+  const { orderNumber } = req.params;
+  const { transactionId = '', screenshotUrl = '' } = req.body || {};
+  const cleanTxn = String(transactionId).trim();
+  const cleanShot = String(screenshotUrl).trim();
+
+  if (cleanTxn.length < 4 && !cleanShot) {
+    return res.status(400).json({
+      error: 'Please enter a valid UPI Transaction ID / UTR or upload a payment screenshot.',
+    });
+  }
+
+  const row = db
+    .prepare('SELECT * FROM orders WHERE UPPER(order_number) = UPPER(?)')
+    .get(String(orderNumber).trim());
+  if (!row) {
+    return res.status(404).json({ error: `Order ${orderNumber} not found.` });
+  }
+
+  const events = JSON.parse(row.tracking_events_json || '[]');
+  const timestampIst = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST';
+  events.push({
+    status: 'Pending',
+    time: timestampIst,
+    note: `Payment proof submitted${cleanTxn ? ` (Txn ID: ${cleanTxn})` : ''}${cleanShot ? ' + screenshot uploaded' : ''}. Verification in progress.`,
+  });
+
+  db.prepare(
+    `UPDATE orders
+     SET upi_transaction_id = COALESCE(NULLIF(?, ''), upi_transaction_id),
+         payment_screenshot_url = COALESCE(NULLIF(?, ''), payment_screenshot_url),
+         payment_submitted_at = datetime('now'),
+         order_status = 'Pending',
+         tracking_events_json = ?,
+         updated_at = datetime('now')
+     WHERE id = ?`
+  ).run(cleanTxn, cleanShot, JSON.stringify(events), row.id);
+
+  const updated = db.prepare('SELECT * FROM orders WHERE id = ?').get(row.id);
+  const invRow = db.prepare('SELECT * FROM invoices WHERE order_id = ?').get(row.id);
+  res.json({
+    ok: true,
+    message: 'Your payment is being verified by our team.',
+    order: serializeOrder(updated),
+    invoice: invRow ? serializeInvoice(invRow) : createAutoInvoiceForOrder(updated),
+  });
 });
 
 router.get('/my', requireAuth, (req, res) => {

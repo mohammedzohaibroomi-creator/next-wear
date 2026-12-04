@@ -187,6 +187,17 @@ export function initDatabase() {
     db.exec('ALTER TABLE products ADD COLUMN model_3d_url TEXT DEFAULT NULL;');
   }
 
+  const orderCols = db.prepare('PRAGMA table_info(orders)').all().map((c) => c.name);
+  if (!orderCols.includes('upi_transaction_id')) {
+    db.exec('ALTER TABLE orders ADD COLUMN upi_transaction_id TEXT DEFAULT NULL;');
+  }
+  if (!orderCols.includes('payment_screenshot_url')) {
+    db.exec('ALTER TABLE orders ADD COLUMN payment_screenshot_url TEXT DEFAULT NULL;');
+  }
+  if (!orderCols.includes('payment_submitted_at')) {
+    db.exec('ALTER TABLE orders ADD COLUMN payment_submitted_at TEXT DEFAULT NULL;');
+  }
+
   seedInitialData();
   syncAllOrderInvoices();
 }
@@ -914,6 +925,9 @@ export function serializeOrder(row) {
     razorpay_order_id: row.razorpay_order_id,
     razorpay_payment_id: row.razorpay_payment_id,
     upi_reference: row.upi_reference,
+    upi_transaction_id: row.upi_transaction_id || null,
+    payment_screenshot_url: row.payment_screenshot_url || null,
+    payment_submitted_at: row.payment_submitted_at || null,
     order_status: row.order_status,
     tracking_events: JSON.parse(row.tracking_events_json || '[]'),
     created_at: row.created_at,
@@ -973,9 +987,9 @@ export function createAutoInvoiceForOrder(orderRow) {
   const igst = isIntraState ? 0 : totalGst;
 
   const billingStatus =
-    orderRow.order_status === 'Cancelled'
+    orderRow.order_status === 'Cancelled' || orderRow.order_status === 'Rejected'
       ? 'void'
-      : orderRow.order_status === 'Delivered' || orderRow.payment_status === 'paid'
+      : ['Delivered', 'Paid', 'Shipped'].includes(orderRow.order_status) || orderRow.payment_status === 'paid'
       ? 'settled'
       : 'generated';
 

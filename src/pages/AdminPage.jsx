@@ -8,6 +8,7 @@ import {
   Lock,
   Package,
   Plus,
+  QrCode,
   Settings,
   ShoppingBag,
   Tag,
@@ -18,6 +19,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
 import { apiFetch, formatINR } from '../lib/api';
+import { downloadBrandedProductQr } from '../lib/productQr';
 
 const CATEGORIES = [
   'Oversized T-shirts',
@@ -31,10 +33,13 @@ const CATEGORIES = [
 ];
 
 const ORDER_STATUSES = [
+  'Pending',
+  'Paid',
+  'Rejected',
+  'Shipped',
   'Placed',
   'Confirmed',
   'Tailoring & QC',
-  'Shipped',
   'Out for Delivery',
   'Delivered',
   'Cancelled',
@@ -43,7 +48,8 @@ const ORDER_STATUSES = [
 export default function AdminPage() {
   const { user, login } = useAuth();
   const { refreshConfig } = useStore();
-  const [tab, setTab] = useState('analytics');
+  const [tab, setTab] = useState('orders');
+  const [waCustomerAlert, setWaCustomerAlert] = useState(null);
 
   const [loginForm, setLoginForm] = useState({ email: '', password: '' });
   const [loginError, setLoginError] = useState('');
@@ -193,11 +199,17 @@ export default function AdminPage() {
 
   const handleOrderStatus = async (id, orderStatus) => {
     try {
-      await apiFetch(`/api/admin/orders/${id}/status`, {
+      const res = await apiFetch(`/api/admin/orders/${id}/status`, {
         method: 'PATCH',
         body: JSON.stringify({ orderStatus }),
       });
       notify(`Order marked ${orderStatus}.`);
+      if (res.whatsappNotifyUrl || res.whatsappMessage) {
+        setWaCustomerAlert({
+          url: res.whatsappNotifyUrl,
+          message: res.whatsappMessage,
+        });
+      }
       loadAllAdminData();
     } catch (err) {
       notify(err.message);
@@ -297,9 +309,8 @@ export default function AdminPage() {
             Authenticate Console
           </button>
 
-          <p className="text-[11px] text-[#858585] border-t border-white/10 pt-4">
-            Local Admin Demo: <code className="text-[#E8DFD3]">admin@nextware.in</code> /{' '}
-            <code className="text-[#E8DFD3]">Admin@Nextwear2026</code>
+          <p className="text-[11px] text-[#858585] border-t border-white/10 pt-4 text-center">
+            Protected by JWT &amp; bcrypt authentication.
           </p>
         </form>
       </div>
@@ -567,14 +578,27 @@ export default function AdminPage() {
                       <p className="font-display text-sm font-bold mt-0.5">{formatINR(p.price_inr)}</p>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteProduct(p.id)}
-                    className="p-2 rounded-full hover:bg-red-950/60 text-[#858585] hover:text-red-400 cursor-pointer"
-                    aria-label="Delete product"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const url = `${window.location.origin}/product/${p.slug}`;
+                        downloadBrandedProductQr(url, p.slug);
+                        notify(`Downloaded QR tag for ${p.name}`);
+                      }}
+                      className="px-3 py-1.5 rounded-full bg-[#FAF3E8] text-[#4A2511] hover:bg-white text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <QrCode className="w-3.5 h-3.5" /> Download QR
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteProduct(p.id)}
+                      className="p-2 rounded-full hover:bg-red-950/60 text-[#858585] hover:text-red-400 cursor-pointer"
+                      aria-label="Delete product"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -634,43 +658,133 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* 4. ORDERS */}
+        {/* 4. ORDERS & UPI PAYMENT VERIFICATION */}
         {tab === 'orders' && (
           <div className="space-y-4">
-            {orders.map((ord) => (
-              <div
-                key={ord.id}
-                className="p-5 rounded-2xl bg-[#141414] border border-white/10 flex flex-wrap items-center justify-between gap-4"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-3">
-                    <span className="font-display text-base font-bold">{ord.order_number}</span>
-                    <span className="text-[10px] uppercase tracking-widest px-2 py-0.5 rounded bg-white/10">
-                      {ord.payment_method} • {ord.payment_status}
-                    </span>
-                  </div>
-                  <p className="text-xs text-[#858585]">
-                    {ord.customer_name} ({ord.customer_email}) • {ord.shipping_address?.city},{' '}
-                    {ord.shipping_address?.state}
+            {waCustomerAlert && (
+              <div className="p-4 rounded-2xl bg-emerald-950/50 border border-emerald-500/40 flex flex-wrap items-center justify-between gap-4">
+                <div className="space-y-1 max-w-2xl">
+                  <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                    Customer Notification Ready
                   </p>
+                  <p className="text-xs text-[#E8DFD3]">{waCustomerAlert.message}</p>
                 </div>
-
-                <div className="flex items-center gap-4">
-                  <span className="font-display text-lg font-bold">{formatINR(ord.total_inr)}</span>
-                  <select
-                    value={ord.order_status}
-                    onChange={(e) => handleOrderStatus(ord.id, e.target.value)}
-                    className="px-3 py-2 rounded-xl bg-[#101010] border border-[#681629]/60 text-xs"
+                <div className="flex items-center gap-2">
+                  {waCustomerAlert.url && (
+                    <a
+                      href={waCustomerAlert.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white"
+                    >
+                      Send WhatsApp Message
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setWaCustomerAlert(null)}
+                    className="px-3 py-1.5 rounded-full bg-white/10 text-xs cursor-pointer"
                   >
-                    {ORDER_STATUSES.map((st) => (
-                      <option key={st} value={st}>
-                        {st}
-                      </option>
-                    ))}
-                  </select>
+                    Dismiss
+                  </button>
                 </div>
               </div>
-            ))}
+            )}
+
+            {orders.map((ord) => {
+              const isWaitingVerification = ord.order_status === 'Pending';
+              return (
+                <div
+                  key={ord.id}
+                  className={`p-5 rounded-2xl border flex flex-wrap items-start justify-between gap-4 ${
+                    isWaitingVerification
+                      ? 'bg-amber-950/20 border-amber-500/60 shadow-[0_0_24px_rgba(245,158,11,0.12)]'
+                      : 'bg-[#141414] border-white/10'
+                  }`}
+                >
+                  <div className="space-y-2 flex-1 min-w-[260px]">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="font-display text-base font-bold">{ord.order_number}</span>
+                      <span className="text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded bg-white/10">
+                        {ord.payment_method} • {ord.order_status}
+                      </span>
+                      {isWaitingVerification && (
+                        <span className="text-[10px] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 font-bold animate-pulse">
+                          Awaiting Payment Verification
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-[#858585]">
+                      {ord.customer_name} • {ord.customer_phone} • {ord.shipping_address?.line1}, {ord.shipping_address?.city}, {ord.shipping_address?.state}
+                    </p>
+                    {(ord.upi_transaction_id || ord.payment_screenshot_url) && (
+                      <div className="flex flex-wrap items-center gap-4 pt-1 text-xs">
+                        {ord.upi_transaction_id && (
+                          <span className="px-3 py-1 rounded-lg bg-[#101010] border border-white/10">
+                            UTR / Txn ID: <strong className="font-mono text-[#E8DFD3]">{ord.upi_transaction_id}</strong>
+                          </span>
+                        )}
+                        {ord.payment_screenshot_url && (
+                          <a
+                            href={ord.payment_screenshot_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#101010] border border-[#681629]/50 hover:border-[#681629] text-[#E8DFD3]"
+                          >
+                            <img src={ord.payment_screenshot_url} alt="Payment proof" className="w-6 h-6 object-cover rounded" />
+                            <span>View Screenshot</span>
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col sm:items-end gap-2.5">
+                    <span className="font-display text-lg font-bold">{formatINR(ord.total_inr)}</span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {isWaitingVerification && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleOrderStatus(ord.id, 'Paid')}
+                            className="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold uppercase tracking-wider cursor-pointer"
+                          >
+                            Mark Paid
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleOrderStatus(ord.id, 'Rejected')}
+                            className="px-3.5 py-1.5 rounded-full bg-red-900/70 hover:bg-red-700 text-red-100 text-[11px] font-semibold uppercase tracking-wider cursor-pointer"
+                          >
+                            Reject
+                          </button>
+                        </>
+                      )}
+                      {ord.order_status === 'Paid' && (
+                        <button
+                          type="button"
+                          onClick={() => handleOrderStatus(ord.id, 'Shipped')}
+                          className="px-3.5 py-1.5 rounded-full bg-[#681629] hover:bg-[#8a2139] text-[#E8DFD3] text-[11px] font-semibold uppercase tracking-wider cursor-pointer"
+                        >
+                          Mark Shipped
+                        </button>
+                      )}
+                      <select
+                        value={ord.order_status}
+                        onChange={(e) => handleOrderStatus(ord.id, e.target.value)}
+                        className="px-3 py-1.5 rounded-xl bg-[#101010] border border-[#681629]/60 text-xs"
+                      >
+                        {ORDER_STATUSES.map((st) => (
+                          <option key={st} value={st}>
+                            {st}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
 

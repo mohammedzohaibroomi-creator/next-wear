@@ -2,12 +2,17 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   CheckCircle2,
+  Clock,
+  ExternalLink,
+  QrCode,
   Receipt,
   ShieldCheck,
   Tag,
   Truck,
+  Upload,
 } from 'lucide-react';
 import InvoiceModal from '../components/InvoiceModal';
+import UpiQrCard from '../components/UpiQrCard';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
@@ -48,8 +53,14 @@ export default function CheckoutPage() {
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [couponError, setCouponError] = useState('');
 
+  const [paymentMethod, setPaymentMethod] = useState('UPI');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [pendingQrSession, setPendingQrSession] = useState(null);
+  const [transactionId, setTransactionId] = useState('');
+  const [screenshotUrl, setScreenshotUrl] = useState('');
+  const [uploadingShot, setUploadingShot] = useState(false);
+  const [submittingProof, setSubmittingProof] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState(null);
   const [confirmedInvoice, setConfirmedInvoice] = useState(null);
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
@@ -97,16 +108,76 @@ export default function CheckoutPage() {
             color: i.color,
           })),
           couponCode: appliedCoupon?.code || null,
-          paymentMethod: 'COD',
+          paymentMethod,
         }),
       });
-      clearCart();
-      setConfirmedOrder(data.order);
-      setConfirmedInvoice(data.invoice || null);
+      if (paymentMethod === 'UPI' && data.upiDeepLink) {
+        setPendingQrSession({
+          order: data.order,
+          invoice: data.invoice || null,
+          upiDeepLink: data.upiDeepLink,
+          upiId: data.upiId,
+          payeeName: data.payeeName,
+          amount: data.amount,
+        });
+      } else {
+        clearCart();
+        setConfirmedOrder(data.order);
+        setConfirmedInvoice(data.invoice || null);
+      }
     } catch (err) {
       setError(err.message);
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleScreenshotUpload = async (file) => {
+    if (!file) return;
+    setUploadingShot(true);
+    setError('');
+    try {
+      const fd = new FormData();
+      fd.append('screenshot', file);
+      const res = await fetch('/api/orders/payment-proof-upload', {
+        method: 'POST',
+        body: fd,
+        credentials: 'include',
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || 'Upload failed.');
+      setScreenshotUrl(json.url);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setUploadingShot(false);
+    }
+  };
+
+  const handleConfirmPaid = async (e) => {
+    e.preventDefault();
+    if (!pendingQrSession) return;
+    setSubmittingProof(true);
+    setError('');
+    try {
+      const res = await apiFetch(
+        `/api/orders/${encodeURIComponent(pendingQrSession.order.order_number)}/submit-payment`,
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            transactionId,
+            screenshotUrl,
+          }),
+        }
+      );
+      clearCart();
+      setConfirmedOrder(res.order);
+      setConfirmedInvoice(res.invoice || pendingQrSession.invoice || null);
+      setPendingQrSession(null);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmittingProof(false);
     }
   };
 
@@ -120,26 +191,39 @@ export default function CheckoutPage() {
   };
 
   if (confirmedOrder) {
+    const isUpiPending = confirmedOrder.order_status === 'Pending' && confirmedOrder.payment_method === 'UPI';
     return (
       <div className="min-h-screen bg-[#101010] pt-32 pb-24 px-4">
-        <div className="max-w-2xl mx-auto p-8 sm:p-12 rounded-3xl bg-[#141414] border border-[#681629]/60 text-center space-y-6">
+        <div className="max-w-2xl mx-auto p-6 sm:p-12 rounded-3xl bg-[#141414] border border-[#681629]/60 text-center space-y-6">
           <div className="w-16 h-16 rounded-full bg-[#681629]/25 border border-[#681629] flex items-center justify-center mx-auto">
-            <CheckCircle2 className="w-8 h-8 text-[#E8DFD3]" />
+            {isUpiPending ? (
+              <Clock className="w-8 h-8 text-amber-300" />
+            ) : (
+              <CheckCircle2 className="w-8 h-8 text-[#E8DFD3]" />
+            )}
           </div>
           <div>
             <p className="text-xs uppercase tracking-[0.3em] text-[#8a2139] font-semibold">
-              Order Confirmed
+              {isUpiPending ? 'Payment Verification In Progress' : 'Order Confirmed'}
             </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold mt-2">
-              Thank You, {confirmedOrder.customer_name}
+            <h1 className="font-display text-2xl sm:text-4xl font-bold mt-2">
+              {isUpiPending
+                ? 'Your Payment Is Being Verified'
+                : `Thank You, ${confirmedOrder.customer_name}`}
             </h1>
             <p className="text-sm text-[#858585] mt-2">
-              Your order <strong className="text-[#E8DFD3]">{confirmedOrder.order_number}</strong> is
-              queued at our Hyderabad Atelier.
+              Order <strong className="text-[#E8DFD3]">{confirmedOrder.order_number}</strong>{' '}
+              {isUpiPending
+                ? 'has been received with your payment proof and is queued for admin verification.'
+                : 'is queued at our Hyderabad Atelier.'}
             </p>
           </div>
 
           <div className="p-5 rounded-2xl bg-[#101010] border border-white/10 text-left space-y-2 text-xs">
+            <div className="flex justify-between">
+              <span className="text-[#858585]">Order ID</span>
+              <span className="font-semibold text-[#E8DFD3]">{confirmedOrder.order_number}</span>
+            </div>
             {confirmedInvoice && (
               <div className="flex justify-between">
                 <span className="text-[#858585]">Auto-Generated Invoice</span>
@@ -151,11 +235,17 @@ export default function CheckoutPage() {
               <span className="font-semibold">{confirmedOrder.payment_method}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#858585]">Payment Status</span>
-              <span className="uppercase text-[#E8DFD3]">{confirmedOrder.payment_status}</span>
+              <span className="text-[#858585]">Order Status</span>
+              <span className="uppercase font-semibold text-amber-300">{confirmedOrder.order_status}</span>
             </div>
+            {confirmedOrder.upi_transaction_id && (
+              <div className="flex justify-between">
+                <span className="text-[#858585]">UPI Transaction ID</span>
+                <span className="font-mono text-[#E8DFD3]">{confirmedOrder.upi_transaction_id}</span>
+              </div>
+            )}
             <div className="flex justify-between">
-              <span className="text-[#858585]">Total Paid / Payable</span>
+              <span className="text-[#858585]">Total Amount</span>
               <span className="font-display text-base font-bold">
                 {formatINR(confirmedOrder.total_inr)}
               </span>
@@ -189,6 +279,100 @@ export default function CheckoutPage() {
         {showInvoiceModal && confirmedInvoice && (
           <InvoiceModal invoice={confirmedInvoice} onClose={() => setShowInvoiceModal(false)} />
         )}
+      </div>
+    );
+  }
+
+  if (pendingQrSession) {
+    return (
+      <div className="min-h-screen bg-[#101010] pt-28 pb-24 px-4">
+        <div className="max-w-xl mx-auto p-5 sm:p-8 rounded-3xl bg-[#141414] border border-[#681629]/60 space-y-6">
+          <div className="text-center space-y-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-950/70 border border-amber-500/40 text-[10px] uppercase tracking-[0.22em] text-amber-300 font-semibold">
+              Order Created • Status: Pending Payment
+            </span>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold">
+              Scan &amp; Pay {formatINR(pendingQrSession.amount)}
+            </h1>
+            <p className="text-xs text-[#858585]">
+              Order ID: <strong className="text-[#E8DFD3] select-all">{pendingQrSession.order.order_number}</strong>{' '}
+              • Locked Amount • Works with PhonePe, GPay, Paytm &amp; FamPay
+            </p>
+          </div>
+
+          {/* Dynamic Branded QR Card (>=260px wide on mobile) */}
+          <div className="flex flex-col items-center space-y-4">
+            <UpiQrCard
+              value={pendingQrSession.upiDeepLink}
+              size={268}
+              label={`${pendingQrSession.payeeName} • ${formatINR(pendingQrSession.amount)}`}
+            />
+            <div className="text-center text-[11px] text-[#858585] space-y-0.5">
+              <p>UPI ID: <strong className="text-[#E8DFD3] select-all">{pendingQrSession.upiId}</strong></p>
+              <p>Note / Reference: <strong className="text-[#E8DFD3]">{pendingQrSession.order.order_number}</strong></p>
+            </div>
+
+            {/* Direct Mobile UPI App Trigger */}
+            <a
+              href={pendingQrSession.upiDeepLink}
+              className="w-full py-4 px-6 rounded-full bg-[#FAF3E8] hover:bg-white text-[#4A2511] text-sm uppercase tracking-[0.18em] font-extrabold flex items-center justify-center gap-2 shadow-lg transition-colors"
+            >
+              <ExternalLink className="w-4 h-4" /> Pay with UPI App ({formatINR(pendingQrSession.amount)})
+            </a>
+          </div>
+
+          {/* Payment Proof Form */}
+          <form onSubmit={handleConfirmPaid} className="pt-4 border-t border-white/10 space-y-4">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#E8DFD3]">
+              Step 2: Submit Payment Proof
+            </p>
+            <input
+              type="text"
+              value={transactionId}
+              onChange={(e) => setTransactionId(e.target.value)}
+              placeholder="Enter 12-digit UPI Transaction ID / UTR"
+              className="w-full px-4 py-3.5 rounded-xl bg-[#101010] border border-white/15 text-sm focus:outline-none focus:border-[#681629]"
+            />
+            <div className="space-y-2">
+              <label className="w-full py-3 px-4 rounded-xl bg-[#101010] border border-dashed border-white/25 hover:border-[#681629] text-xs text-[#E8DFD3]/85 flex items-center justify-center gap-2 cursor-pointer">
+                <Upload className="w-4 h-4 text-[#8a2139]" />
+                {uploadingShot
+                  ? 'Uploading screenshot...'
+                  : screenshotUrl
+                  ? 'Screenshot Uploaded ✓ (Change)'
+                  : 'Upload Payment Screenshot (Optional if UTR entered)'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => handleScreenshotUpload(e.target.files?.[0])}
+                />
+              </label>
+              {screenshotUrl && (
+                <img
+                  src={screenshotUrl}
+                  alt="Uploaded UPI Payment Proof"
+                  className="w-24 h-28 object-cover rounded-xl border border-white/15 mx-auto"
+                />
+              )}
+            </div>
+
+            {error && (
+              <div className="p-3 rounded-xl bg-red-950/60 border border-red-500/40 text-xs text-red-200">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={submittingProof}
+              className="nw-btn-shimmer w-full py-4 rounded-full bg-[#681629] hover:bg-[#8a2139] text-sm uppercase tracking-[0.22em] font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            >
+              <CheckCircle2 className="w-5 h-5" />
+              {submittingProof ? 'Submitting Proof...' : 'I Have Paid'}
+            </button>
+          </form>
+        </div>
       </div>
     );
   }
@@ -235,11 +419,10 @@ export default function CheckoutPage() {
                   className="px-4 py-3 rounded-xl bg-[#101010] border border-white/10 text-sm focus:outline-none focus:border-[#681629]"
                 />
                 <input
-                  required
                   type="email"
                   value={form.customerEmail}
                   onChange={(e) => setForm({ ...form, customerEmail: e.target.value })}
-                  placeholder="Email Address"
+                  placeholder="Email Address (for order updates)"
                   className="px-4 py-3 rounded-xl bg-[#101010] border border-white/10 text-sm focus:outline-none focus:border-[#681629]"
                 />
                 <input
@@ -288,25 +471,59 @@ export default function CheckoutPage() {
             </div>
 
             {/* Payment Method */}
-            <div className="p-6 sm:p-8 rounded-3xl bg-[#141414] border border-white/10 space-y-5">
+            <div className="p-6 sm:p-8 rounded-3xl bg-[#141414] border border-white/10 space-y-4">
               <h2 className="font-display text-lg uppercase tracking-[0.18em] flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-[#8a2139]" /> 02. Payment Method
               </h2>
 
-              <div className="flex items-start gap-4 p-4 rounded-2xl border bg-[#681629]/20 border-[#681629]">
-                <input
-                  type="radio"
-                  name="payment"
-                  checked={true}
-                  readOnly
-                  className="mt-1 accent-[#681629]"
-                />
-                <div className="flex-1">
-                  <span className="text-sm font-semibold">Cash on Delivery (COD)</span>
-                  <p className="text-xs text-[#858585] mt-1">
-                    Pay in cash upon doorstep delivery anywhere in India. No online payment required.
-                  </p>
-                </div>
+              <div className="space-y-3">
+                <label
+                  className={`flex items-start gap-4 p-4 rounded-2xl border cursor-pointer transition-colors ${
+                    paymentMethod === 'UPI'
+                      ? 'bg-[#681629]/20 border-[#681629]'
+                      : 'bg-[#101010] border-white/10'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="payment"
+                    checked={paymentMethod === 'UPI'}
+                    onChange={() => setPaymentMethod('UPI')}
+                    className="mt-1 accent-[#681629]"
+                  />
+                  <div className="flex-1">
+                    <span className="text-sm font-semibold flex items-center gap-2">
+                      <QrCode className="w-4 h-4 text-[#8a2139]" /> Pay via UPI QR (PhonePe / GPay / Paytm / FamPay)
+                    </span>
+                    <p className="text-xs text-[#858585] mt-1">
+                      Generates a dynamic {config.upiPayeeName || 'Next Way'} UPI QR locked to your exact order total ({config.upiId || '8333850878@fam'}).
+                    </p>
+                  </div>
+                </label>
+
+                {config.codEnabled && (
+                  <label
+                    className={`flex items-start gap-4 p-4 rounded-2xl border cursor-pointer transition-colors ${
+                      paymentMethod === 'COD'
+                        ? 'bg-[#681629]/20 border-[#681629]'
+                        : 'bg-[#101010] border-white/10'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="payment"
+                      checked={paymentMethod === 'COD'}
+                      onChange={() => setPaymentMethod('COD')}
+                      className="mt-1 accent-[#681629]"
+                    />
+                    <div className="flex-1">
+                      <span className="text-sm font-semibold">Cash on Delivery (COD)</span>
+                      <p className="text-xs text-[#858585] mt-1">
+                        Pay in cash upon doorstep delivery anywhere in India.
+                      </p>
+                    </div>
+                  </label>
+                )}
               </div>
 
               {error && (
@@ -399,8 +616,12 @@ export default function CheckoutPage() {
                 disabled={submitting}
                 className="nw-btn-shimmer w-full py-4 rounded-full bg-[#681629] hover:bg-[#8a2139] text-xs uppercase tracking-[0.26em] font-bold flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
               >
-                <Truck className="w-4 h-4" />
-                {submitting ? 'Placing Order...' : `Place COD Order • ${formatINR(total)}`}
+                {paymentMethod === 'UPI' ? <QrCode className="w-4 h-4" /> : <Truck className="w-4 h-4" />}
+                {submitting
+                  ? 'Creating Order...'
+                  : paymentMethod === 'UPI'
+                  ? `Generate Payment QR • ${formatINR(total)}`
+                  : `Place COD Order • ${formatINR(total)}`}
               </button>
             </div>
           </div>

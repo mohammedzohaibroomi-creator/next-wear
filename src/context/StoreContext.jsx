@@ -10,6 +10,8 @@ export function StoreProvider({ children }) {
     whatsappNumber: '917013928603',
     freeShippingThresholdInr: 4999,
     standardShippingInr: 199,
+    upiId: '8333850878@fam',
+    upiPayeeName: 'Next Way',
     reviews: [],
   });
 
