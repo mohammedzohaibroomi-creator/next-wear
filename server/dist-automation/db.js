@@ -246,12 +246,29 @@ export function insertLocalProduct(p) {
     const baseSlug = p.name
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
-        .replace(/(^-|-$)/g, '');
+        .replace(/(^-|-$)/g, '') || 'nextwear-drop';
     const slug = `${baseSlug}-${Date.now().toString().slice(-4)}`;
+    const catLower = (p.category || '').toLowerCase();
+    const defaultImg = catLower.includes('hoodie')
+        ? '/images/prod-hoodie.svg'
+        : catLower.includes('jacket')
+            ? '/images/prod-jacket.jpg'
+            : catLower.includes('shirt') && !catLower.includes('t-shirt')
+                ? '/images/prod-shirt.jpg'
+                : catLower.includes('jean')
+                    ? '/images/prod-jeans.jpg'
+                    : catLower.includes('trouser')
+                        ? '/images/prod-trousers.svg'
+                        : catLower.includes('accessor')
+                            ? '/images/prod-accessory.svg'
+                            : catLower.includes('premium')
+                                ? '/images/prod-premium-tee.jpg'
+                                : '/images/prod-oversized-tee.jpg';
+    const finalImages = p.images && p.images.length > 0 ? p.images : [defaultImg];
     const res = sqliteDb
-        .prepare(`INSERT INTO products (slug, name, subtitle, description, category, gender, price_inr, stock, sizes_json, colors_json, images_json, fabric_spec, is_new_arrival)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`)
-        .run(slug, p.name, 'AI Generated Drop', p.description, p.category || 'Oversized T-shirts', p.gender || 'Unisex', Math.max(1, Math.round(p.price_inr)), Math.max(0, Math.round(p.stock)), JSON.stringify(['S', 'M', 'L', 'XL']), JSON.stringify([{ name: 'Midnight Black', hex: '#101010' }]), JSON.stringify(['/images/prod-oversized-tee.jpg']), p.fabric_spec || '');
+        .prepare(`INSERT INTO products (slug, name, subtitle, description, category, gender, price_inr, stock, sizes_json, colors_json, images_json, fabric_spec, is_featured, is_new_arrival)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1)`)
+        .run(slug, p.name, 'AI Generated Drop', p.description, p.category || 'Oversized T-shirts', p.gender || 'Unisex', Math.max(1, Math.round(p.price_inr)), Math.max(0, Math.round(p.stock)), JSON.stringify(['S', 'M', 'L', 'XL']), JSON.stringify([{ name: 'Midnight Black', hex: '#101010' }]), JSON.stringify(finalImages), p.fabric_spec || '');
     return sqliteDb.prepare('SELECT * FROM products WHERE id = ?').get(res.lastInsertRowid);
 }
 //# sourceMappingURL=db.js.map

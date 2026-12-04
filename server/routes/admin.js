@@ -3,6 +3,7 @@ import multer from 'multer';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
+import { GoogleGenAI, Type } from '@google/genai';
 import {
   createAutoInvoiceForOrder,
   db,
@@ -30,29 +31,54 @@ const upload = multer({
   storage,
   limits: { fileSize: 35 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    const allowedExt = ['.jpg', '.jpeg', '.png', '.webp', '.avif', '.mp4', '.webm', '.glb', '.gltf'];
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    const allowedExt = [
+      '.jpg', '.jpeg', '.png', '.webp', '.avif', '.gif', '.svg',
+      '.jfif', '.bmp', '.heic', '.heif',
+      '.mp4', '.webm', '.glb', '.gltf',
+    ];
     const allowedMime = [
       'image/jpeg',
       'image/png',
       'image/webp',
       'image/avif',
+      'image/gif',
+      'image/svg+xml',
+      'image/bmp',
+      'image/heic',
+      'image/heif',
       'video/mp4',
       'video/webm',
       'model/gltf-binary',
       'model/gltf+json',
       'application/octet-stream',
     ];
-    if (allowedMime.includes(file.mimetype) || allowedExt.includes(ext)) cb(null, true);
-    else cb(new Error('Allowed formats: JPG, PNG, WEBP, AVIF, MP4, WEBM, GLB, GLTF.'));
+    if (
+      String(file.mimetype || '').startsWith('image/') ||
+      allowedMime.includes(file.mimetype) ||
+      allowedExt.includes(ext)
+    ) {
+      cb(null, true);
+    } else {
+      cb(new Error('Allowed formats: JPG, PNG, WEBP, AVIF, GIF, SVG, HEIC, MP4, WEBM, GLB, GLTF.'));
+    }
   },
 });
 
-router.post('/upload', upload.single('image'), (req, res) => {
-  if (!req.file) {
-    return res.status(400).json({ error: 'No media file provided.' });
-  }
-  res.status(201).json({ url: `/uploads/${req.file.filename}` });
+router.post('/upload', (req, res) => {
+  upload.single('image')(req, res, (err) => {
+    if (err) {
+      return res.status(400).json({ error: err.message || 'Could not process uploaded media file.' });
+    }
+    if (!req.file) {
+      return res.status(400).json({ error: 'No media file provided.' });
+    }
+    return res.status(201).json({
+      url: `/uploads/${req.file.filename}`,
+      filename: req.file.filename,
+      size: req.file.size,
+    });
+  });
 });
 
 router.get('/analytics', (_req, res) => {
@@ -125,8 +151,8 @@ router.post('/products', (req, res) => {
   const {
     name,
     subtitle = '',
-    description,
-    category,
+    description = '',
+    category = 'Oversized T-shirts',
     gender = 'Unisex',
     price_inr,
     compare_at_inr = null,
@@ -135,7 +161,7 @@ router.post('/products', (req, res) => {
     colors = [{ name: 'Midnight Black', hex: '#101010' }],
     images = ['/images/prod-oversized-tee.jpg'],
     fabric_spec = '',
-    is_featured = false,
+    is_featured = true,
     is_new_arrival = true,
     is_best_seller = false,
     is_trending = false,
@@ -143,14 +169,26 @@ router.post('/products', (req, res) => {
     model_3d_url = null,
   } = req.body || {};
 
-  if (!name || !description || !category || !price_inr) {
-    return res.status(400).json({ error: 'Name, description, category, and price are required.' });
+  const cleanName = String(name || '').trim();
+  const numericPrice = Number(price_inr);
+  if (!cleanName || !Number.isFinite(numericPrice) || numericPrice <= 0) {
+    return res.status(400).json({ error: 'Product name and valid selling price (₹) are required.' });
   }
 
-  const baseSlug = String(name)
+  const enriched = buildAutoEnrichment(cleanName, numericPrice, String(category || 'Oversized T-shirts').trim(), gender);
+  const finalDescription = String(description || '').trim() || enriched.description;
+  const finalSubtitle = String(subtitle || '').trim() || enriched.subtitle;
+  const finalFabricSpec = String(fabric_spec || '').trim() || enriched.fabric_spec;
+  const rawImages = Array.isArray(images) ? images.map((u) => String(u || '').trim()).filter(Boolean) : [];
+  const customImages = rawImages.filter((u) => u !== '/images/prod-oversized-tee.jpg');
+  const finalImages = customImages.length > 0 ? customImages : (rawImages.length > 0 ? rawImages : enriched.images);
+  const finalSizes = Array.isArray(sizes) && sizes.length > 0 ? sizes : enriched.sizes;
+  const finalColors = Array.isArray(colors) && colors.length > 0 ? colors : enriched.colors;
+
+  const baseSlug = cleanName
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '');
+    .replace(/(^-|-$)/g, '') || 'nextwear-drop';
   const slug = `${baseSlug}-${Date.now().toString().slice(-4)}`;
 
   const info = db
@@ -163,18 +201,18 @@ router.post('/products', (req, res) => {
     )
     .run(
       slug,
-      String(name).trim(),
-      String(subtitle).trim(),
-      String(description).trim(),
-      String(category).trim(),
-      gender,
-      Number(price_inr),
+      cleanName,
+      finalSubtitle,
+      finalDescription,
+      String(category || enriched.category).trim(),
+      gender || 'Unisex',
+      numericPrice,
       compare_at_inr ? Number(compare_at_inr) : null,
-      Number(stock),
-      JSON.stringify(sizes),
-      JSON.stringify(colors),
-      JSON.stringify(images),
-      String(fabric_spec).trim(),
+      Number.isFinite(Number(stock)) ? Number(stock) : 20,
+      JSON.stringify(finalSizes),
+      JSON.stringify(finalColors),
+      JSON.stringify(finalImages),
+      finalFabricSpec,
       is_featured ? 1 : 0,
       is_new_arrival ? 1 : 0,
       is_best_seller ? 1 : 0,
@@ -758,24 +796,26 @@ router.post('/ai-autofill', (req, res) => {
   res.json(buildAutoEnrichment(String(name).trim(), price_inr, category, gender));
 });
 
-// 24/7 Action-Capable AI Merchandising & Catalog Agent
-router.post('/ai-agent', (req, res) => {
+// 24/7 Action-Capable Gemini AI Merchandising & Catalog Agent
+router.post('/ai-agent', async (req, res) => {
   const raw = String(req.body?.message || '').trim();
-  const uploadedImage = req.body?.uploadedImage ? String(req.body.uploadedImage) : null;
+  const uploadedImage = req.body?.uploadedImage ? String(req.body.uploadedImage).trim() : null;
   const requireApproval = req.body?.requireApproval === true;
   if (!raw) {
     return res.status(400).json({ error: 'Prompt message is required.' });
   }
   const lower = raw.toLowerCase();
-  const products = db.prepare('SELECT * FROM products ORDER BY id ASC').all().map(serializeProduct);
+  const products = db.prepare('SELECT * FROM products ORDER BY id DESC').all().map(serializeProduct);
   const orders = db
     .prepare("SELECT * FROM orders WHERE order_status != 'Cancelled' ORDER BY id DESC")
     .all()
     .map(serializeOrder);
 
-  // Helper: find matching product by code (NW-01) or overlapping words
-  const findTargetProduct = () => {
-    const codeMatch = raw.match(/nw[-\s]?\d{1,2}/i);
+  // Helper: find matching product by code (NW-01), ID, or overlapping words
+  const findTargetProduct = (hint = '') => {
+    const searchStr = `${hint} ${raw}`.trim();
+    const sLower = searchStr.toLowerCase();
+    const codeMatch = searchStr.match(/nw[-\s]?\d{1,2}/i);
     if (codeMatch) {
       const norm = codeMatch[0].toUpperCase().replace(/\s+/g, '-');
       const byCode = products.find((p) => p.name.toUpperCase().includes(norm));
@@ -783,7 +823,7 @@ router.post('/ai-agent', (req, res) => {
     }
     let best = null;
     let bestScore = 0;
-    const words = lower.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w.length > 2);
+    const words = sLower.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w.length > 2);
     for (const p of products) {
       const pLower = p.name.toLowerCase();
       let score = 0;
@@ -798,29 +838,100 @@ router.post('/ai-agent', (req, res) => {
     return bestScore >= 1 ? best : null;
   };
 
-  // 1. Toggle COD
-  if (/\b(enable|turn on|activate)\b.*\bcod\b/i.test(lower)) {
-    db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run('cod_enabled', 'true');
-    return res.json({
-      executedAction: 'settings_updated',
-      reply: 'Done. Cash on Delivery (COD) is now ENABLED on customer checkout.',
-    });
+  // Try Real Gemini Intent & Structured Catalog Execution first
+  let geminiPlan = null;
+  const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
+  if (geminiKey) {
+    try {
+      const ai = new GoogleGenAI({ apiKey: geminiKey });
+      const totalRevenue = orders.reduce((s, o) => s + Number(o.total_inr || 0), 0);
+      const pendingOrders = orders.filter((o) => !['Delivered', 'Cancelled'].includes(o.order_status));
+      const lowStock = products.filter((p) => p.stock <= 15).map((p) => `${p.name} (${p.stock} left)`);
+      const codRow = db.prepare("SELECT value FROM settings WHERE key = 'cod_enabled'").get();
+      const catalogSummary = products.slice(0, 25).map((p) => ({
+        id: p.id,
+        name: p.name,
+        category: p.category,
+        price_inr: p.price_inr,
+        stock: p.stock,
+      }));
+
+      const geminiRes = await ai.models.generateContent({
+        model: (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim(),
+        contents: [
+          `Owner message: "${raw}"`,
+          `Uploaded photo URL staged right now: ${uploadedImage ? uploadedImage : 'NONE'}`,
+          `Live Store KPIs: ${orders.length} valid orders, revenue ₹${totalRevenue}, ${pendingOrders.length} pending orders, COD ${codRow?.value || 'true'}, low stock: ${lowStock.join(', ') || 'none'}.`,
+          `Catalog products: ${JSON.stringify(catalogSummary)}`,
+          `Recent orders sample: ${JSON.stringify(orders.slice(0, 8).map((o) => ({ order_number: o.order_number, customer: o.customer_name, total_inr: o.total_inr, payment: o.payment_method, status: o.order_status })))}`,
+        ].join('\n'),
+        config: {
+          systemInstruction:
+            'You are the 24/7 NEXTWEAR Luxury Streetwear Store AI Agent. Choose the best single action for the store owner command. For create_product (when owner wants to add, list, create, post, publish, or sell a product, especially with a staged uploaded photo), generate an accurate luxury product name (clean, without command verbs), selling price in INR (integer), stock (default 25 if unspecified), category (one of: Oversized T-shirts, Premium T-shirts, Hoodies, Shirts, Jeans, Trousers, Jackets, Accessories), gender (Men, Women, Unisex), concise 2-sentence luxury description, and fabric_spec. For insight/questions, give concrete numbers from the provided store data. Be crisp, helpful, and accurate.',
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              action: {
+                type: Type.STRING,
+                enum: ['create_product', 'update_product', 'delete_product', 'create_coupon', 'toggle_cod', 'insight'],
+              },
+              productName: { type: Type.STRING },
+              category: { type: Type.STRING },
+              gender: { type: Type.STRING },
+              priceInr: { type: Type.NUMBER },
+              stock: { type: Type.NUMBER },
+              description: { type: Type.STRING },
+              fabricSpec: { type: Type.STRING },
+              targetProductId: { type: Type.NUMBER },
+              couponCode: { type: Type.STRING },
+              discountType: { type: Type.STRING },
+              discountValue: { type: Type.NUMBER },
+              codEnabled: { type: Type.BOOLEAN },
+              reply: { type: Type.STRING },
+            },
+            required: ['action', 'reply'],
+          },
+        },
+      });
+      geminiPlan = JSON.parse(geminiRes.text || 'null');
+    } catch (err) {
+      console.warn('Gemini /ai-agent fallback:', err instanceof Error ? err.message : String(err));
+    }
   }
-  if (/\b(disable|turn off|pause)\b.*\bcod\b/i.test(lower)) {
-    db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run('cod_enabled', 'false');
+
+  // Execute action from Gemini or deterministic regex fallback
+  const intent = geminiPlan?.action;
+
+  // 1. Toggle COD
+  if (
+    intent === 'toggle_cod' ||
+    /\b(enable|turn on|activate|disable|turn off|pause)\b.*\bcod\b/i.test(lower)
+  ) {
+    const enable =
+      geminiPlan && typeof geminiPlan.codEnabled === 'boolean'
+        ? geminiPlan.codEnabled
+        : /\b(enable|turn on|activate)\b/i.test(lower);
+    db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run('cod_enabled', enable ? 'true' : 'false');
     return res.json({
       executedAction: 'settings_updated',
-      reply: 'Done. Cash on Delivery (COD) is now DISABLED on customer checkout.',
+      reply: `Done. Cash on Delivery (COD) is now ${enable ? 'ENABLED' : 'DISABLED'} on customer checkout.`,
     });
   }
 
-  // 2. Create Coupon via AI
-  if (/\b(coupon|promo|code)\b/i.test(lower) && /\b(create|add|make)\b/i.test(lower)) {
+  // 2. Create Coupon
+  if (
+    intent === 'create_coupon' ||
+    (/\b(coupon|promo|code)\b/i.test(lower) && /\b(create|add|make)\b/i.test(lower))
+  ) {
     const codeMatch = raw.match(/\b([A-Z0-9]{4,14})\b/);
     const valMatch = raw.match(/(\d+)\s*(%|percent|₹|rs|inr)?/i);
-    const code = (codeMatch ? codeMatch[1] : `NW${Date.now().toString().slice(-3)}`).toUpperCase();
-    const val = valMatch ? Number(valMatch[1]) : 15;
-    const type = lower.includes('flat') || lower.includes('₹') || lower.includes('rs') ? 'flat' : 'percent';
+    const code = String(geminiPlan?.couponCode || (codeMatch ? codeMatch[1] : `NW${Date.now().toString().slice(-3)}`)).toUpperCase();
+    const val = Number(geminiPlan?.discountValue || (valMatch ? valMatch[1] : 15));
+    const type =
+      geminiPlan?.discountType === 'flat' || lower.includes('flat') || lower.includes('₹')
+        ? 'flat'
+        : 'percent';
     try {
       db.prepare(
         'INSERT INTO coupons (code, discount_type, discount_value, min_order_inr, max_uses, active, expires_at) VALUES (?, ?, ?, ?, ?, 1, ?)'
@@ -837,9 +948,11 @@ router.post('/ai-agent', (req, res) => {
     }
   }
 
-  // 3. Delete / Remove Product via AI
-  if (/\b(delete|remove)\b/i.test(lower)) {
-    const target = findTargetProduct();
+  // 3. Delete / Remove Product
+  if (intent === 'delete_product' || /\b(delete|remove)\b/i.test(lower)) {
+    const target =
+      (geminiPlan?.targetProductId && products.find((p) => p.id === Number(geminiPlan.targetProductId))) ||
+      findTargetProduct(geminiPlan?.productName);
     if (target) {
       db.prepare('DELETE FROM products WHERE id = ?').run(target.id);
       return res.json({
@@ -849,31 +962,37 @@ router.post('/ai-agent', (req, res) => {
     }
   }
 
-  // 4. Add / Upload / Post / Create New Product via AI (User gives brand/t-shirt name & price)
-  if (/\b(add|upload|post|create|launch|publish)\b/i.test(lower)) {
+  // 4. Add / List / Upload / Post / Create New Product
+  const isCreateIntent =
+    intent === 'create_product' ||
+    /\b(add|upload|post|create|launch|publish|list|sell)\b/i.test(lower);
+  if (isCreateIntent && intent !== 'update_product') {
     const priceMatch = raw.match(/(?:price|rs\.?|₹|inr|for|at)\s*[:=-]?\s*(\d{3,6})/i) || raw.match(/\b(\d{3,5})\b/);
     const stockMatch = raw.match(/(?:stock|qty|units?)\s*[:=-]?\s*(\d{1,4})/i);
-    const price = priceMatch ? Number(priceMatch[1]) : 3490;
-    const stock = stockMatch ? Number(stockMatch[1]) : 30;
+    const price = Number(geminiPlan?.priceInr || (priceMatch ? priceMatch[1] : 3490)) || 3490;
+    const stock = Number(geminiPlan?.stock ?? (stockMatch ? stockMatch[1] : 25)) || 25;
 
-    // Clean product name out of command phrasing
-    let cleanedName = raw
-      .replace(/\b(add|upload|post|create|launch|publish|new|product|price|stock|qty|units?|inr|rs|for|at|with|me|please|my)\b/gi, ' ')
-      .replace(/₹\s*\d+/g, ' ')
-      .replace(/\b\d{3,6}\b/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
+    let cleanedName = geminiPlan?.productName
+      ? String(geminiPlan.productName).trim()
+      : raw
+          .replace(/\b(add|upload|post|create|launch|publish|list|sell|this|new|product|item|price|stock|qty|units?|inr|rs|for|at|with|me|please|my)\b/gi, ' ')
+          .replace(/₹\s*\d+/g, ' ')
+          .replace(/\b\d{3,6}\b/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
 
     if (!cleanedName || cleanedName.length < 3) {
       cleanedName = `NW-${products.length + 1} Signature Drop`;
-    } else {
-      // Title-case nicely if user typed lowercase
+    } else if (!geminiPlan?.productName) {
       cleanedName = cleanedName.replace(/\b\w/g, (c) => c.toUpperCase());
     }
 
-    const enriched = buildAutoEnrichment(cleanedName, price);
+    const enriched = buildAutoEnrichment(cleanedName, price, geminiPlan?.category, geminiPlan?.gender);
+    if (geminiPlan?.description) enriched.description = String(geminiPlan.description).trim();
+    if (geminiPlan?.fabricSpec) enriched.fabric_spec = String(geminiPlan.fabricSpec).trim();
+    // Use ONLY the owner's uploaded photo when staged so unrelated sample tees don't hover behind it
     if (uploadedImage) {
-      enriched.images = [uploadedImage, ...enriched.images];
+      enriched.images = [uploadedImage];
     }
 
     if (requireApproval) {
@@ -896,10 +1015,11 @@ router.post('/ai-agent', (req, res) => {
       });
     }
 
-    const baseSlug = cleanedName
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)/g, '');
+    const baseSlug =
+      cleanedName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '') || 'nextwear-drop';
     const slug = `${baseSlug}-${Date.now().toString().slice(-4)}`;
 
     const info = db
@@ -934,20 +1054,27 @@ router.post('/ai-agent', (req, res) => {
     return res.json({
       executedAction: 'product_created',
       product: created,
-      reply: `Published "${created.name}" (${created.category}, ${created.gender}) at ₹${created.price_inr.toLocaleString('en-IN')} with ${created.stock} units, auto-generated specs, sizes (${created.sizes.join(', ')}), and studio imagery. It is live on your customer website now.`,
+      reply: `Published "${created.name}" (${created.category}, ${created.gender}) at ₹${created.price_inr.toLocaleString('en-IN')} with ${created.stock} units${uploadedImage ? ' and your uploaded photo' : ''}. It is live on your customer website now.`,
     });
   }
 
-  // 5. Update / Change / Edit Price or Stock on Existing Product
-  if (/\b(update|change|edit|set|raise|lower|reduce|increase|discount)\b/i.test(lower)) {
-    const target = findTargetProduct();
+  // 5. Update / Change / Edit Price, Stock, or Photo on Existing Product
+  if (
+    intent === 'update_product' ||
+    /\b(update|change|edit|set|raise|lower|reduce|increase|discount)\b/i.test(lower)
+  ) {
+    const target =
+      (geminiPlan?.targetProductId && products.find((p) => p.id === Number(geminiPlan.targetProductId))) ||
+      findTargetProduct(geminiPlan?.productName);
     const priceMatch = raw.match(/(?:price|to|at|₹|rs\.?)\s*[:=-]?\s*(\d{3,6})/i) || raw.match(/\b(\d{3,6})\b/);
     const stockMatch = raw.match(/(?:stock|qty|units?)\s*[:=-]?\s*(\d{1,4})/i);
 
-    if (target && (priceMatch || stockMatch)) {
-      const nextPrice = priceMatch ? Number(priceMatch[1]) : target.price_inr;
-      const nextStock = stockMatch ? Number(stockMatch[1]) : target.stock;
-      const nextImages = uploadedImage ? [uploadedImage, ...(target.images || [])] : target.images;
+    if (target && (geminiPlan?.priceInr || geminiPlan?.stock !== undefined || priceMatch || stockMatch || uploadedImage)) {
+      const nextPrice = Number(geminiPlan?.priceInr || (priceMatch ? priceMatch[1] : target.price_inr));
+      const nextStock = Number(geminiPlan?.stock ?? (stockMatch ? stockMatch[1] : target.stock));
+      const nextImages = uploadedImage
+        ? [uploadedImage, ...(target.images || []).filter((img) => img !== '/images/prod-oversized-tee.jpg' && img !== uploadedImage)]
+        : target.images;
 
       if (requireApproval) {
         return res.json({
@@ -975,28 +1102,25 @@ router.post('/ai-agent', (req, res) => {
       );
       return res.json({
         executedAction: 'product_updated',
+        product: serializeProduct(db.prepare('SELECT * FROM products WHERE id = ?').get(target.id)),
         reply: `Updated "${target.name}": price is now ₹${nextPrice.toLocaleString('en-IN')} and stock is ${nextStock} units on your live storefront.`,
       });
     }
   }
 
-  // 6. Store Intelligence Q&A
-  const totalRevenue = orders.reduce((s, o) => s + o.total_inr, 0);
-  const avgOrder = orders.length ? Math.round(totalRevenue / orders.length) : 0;
-  if (lower.includes('t-shirt') || lower.includes('tee') || lower.includes('price')) {
-    const tees = products.filter((p) => p.category.toLowerCase().includes('t-shirt'));
-    const avgTee = tees.length
-      ? Math.round(tees.reduce((s, p) => s + p.price_inr, 0) / tees.length)
-      : 3250;
+  // 6. Store Intelligence Q&A (Gemini Answer or Fallback Summary)
+  if (geminiPlan?.reply) {
     return res.json({
       executedAction: 'insight',
-      reply: `You have ${tees.length} T-shirts averaging ₹${avgTee.toLocaleString('en-IN')}. Tell me something like "Add oversized t-shirt NW-17 Obsidian Drop price 3590" or "Change price of NW-01 to 3290" and I will update your store automatically.`,
+      reply: geminiPlan.reply,
     });
   }
 
+  const totalRevenue = orders.reduce((s, o) => s + o.total_inr, 0);
+  const avgOrder = orders.length ? Math.round(totalRevenue / orders.length) : 0;
   return res.json({
     executedAction: 'insight',
-    reply: `24/7 AI Monitor active: ₹${totalRevenue.toLocaleString('en-IN')} gross revenue across ${orders.length} orders (AOV ₹${avgOrder.toLocaleString('en-IN')}), ${products.length} live products, and ${products.filter((p) => p.stock <= 15).length} low-stock alerts. Say or type commands like "Add oversized tee Midnight Vibe price 3490" or "Change price of NW-01 to 3290".`,
+    reply: `24/7 AI Agent active: ₹${totalRevenue.toLocaleString('en-IN')} gross revenue across ${orders.length} orders (AOV ₹${avgOrder.toLocaleString('en-IN')}), ${products.length} live products, and ${products.filter((p) => p.stock <= 15).length} low-stock alerts. Upload a photo and say "List black boxy tee at 3490" to publish straight to your website.`,
   });
 });
 

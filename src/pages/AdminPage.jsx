@@ -76,7 +76,7 @@ export default function AdminPage() {
     fabric_spec: '320 GSM • Supima Cotton',
     images: ['/images/prod-oversized-tee.jpg'],
     is_new_arrival: true,
-    is_featured: false,
+    is_featured: true,
   });
 
   // Coupon Form
@@ -146,7 +146,7 @@ export default function AdminPage() {
     }
   };
 
-  const handleFileUpload = async (file, onUrl) => {
+  const handleFileUpload = async (file, onUrl, inputEl) => {
     if (!file) return;
     const fd = new FormData();
     fd.append('image', file);
@@ -156,18 +156,42 @@ export default function AdminPage() {
       notify('Image uploaded successfully.');
     } catch (err) {
       notify(err.message);
+    } finally {
+      if (inputEl) inputEl.value = '';
     }
   };
 
   const handleCreateProduct = async (e) => {
     e.preventDefault();
+    const cleanName = String(newProduct.name || '').trim();
+    if (!cleanName || !Number(newProduct.price_inr)) {
+      notify('Product name and selling price are required.');
+      return;
+    }
+    const cleanDesc =
+      String(newProduct.description || '').trim() ||
+      `${cleanName} — engineered for NEXTWEAR in ${newProduct.category}.`;
+    const customImgs = (newProduct.images || []).filter(
+      (u) => u && u !== '/images/prod-oversized-tee.jpg'
+    );
+    const payload = {
+      ...newProduct,
+      name: cleanName,
+      description: cleanDesc,
+      images: customImgs.length ? customImgs : newProduct.images,
+    };
     try {
       await apiFetch('/api/admin/products', {
         method: 'POST',
-        body: JSON.stringify(newProduct),
+        body: JSON.stringify(payload),
       });
-      notify('Product added to catalog.');
-      setNewProduct((p) => ({ ...p, name: '', description: '' }));
+      notify(`Published "${cleanName}" to live customer catalog!`);
+      setNewProduct((p) => ({
+        ...p,
+        name: '',
+        description: '',
+        images: ['/images/prod-oversized-tee.jpg'],
+      }));
       loadAllAdminData();
     } catch (err) {
       notify(err.message);
@@ -520,11 +544,10 @@ export default function AdminPage() {
                 className="w-full px-4 py-2.5 rounded-xl bg-[#101010] border border-white/10 text-xs"
               />
               <textarea
-                required
                 rows={3}
                 value={newProduct.description}
                 onChange={(e) => setNewProduct({ ...newProduct, description: e.target.value })}
-                placeholder="Garment architectural description..."
+                placeholder="Garment description (optional — auto-generated if empty)..."
                 className="w-full px-4 py-2.5 rounded-xl bg-[#101010] border border-white/10 text-xs"
               />
 
@@ -539,15 +562,37 @@ export default function AdminPage() {
                     accept="image/*"
                     className="hidden"
                     onChange={(e) =>
-                      handleFileUpload(e.target.files?.[0], (url) =>
-                        setNewProduct((p) => ({ ...p, images: [url, ...p.images] }))
+                      handleFileUpload(
+                        e.target.files?.[0],
+                        (url) =>
+                          setNewProduct((p) => ({
+                            ...p,
+                            images: [
+                              url,
+                              ...p.images.filter((u) => u && u !== '/images/prod-oversized-tee.jpg' && u !== url),
+                            ],
+                          })),
+                        e.target
                       )
                     }
                   />
                 </label>
-                <p className="text-[10px] text-[#858585] truncate">
-                  Active Primary: {newProduct.images[0]}
-                </p>
+                <div className="flex items-center gap-3">
+                  <img
+                    src={newProduct.images[0]}
+                    alt="Preview"
+                    onError={(e) => {
+                      if (!e.currentTarget.dataset.fb) {
+                        e.currentTarget.dataset.fb = '1';
+                        e.currentTarget.src = '/images/prod-oversized-tee.jpg';
+                      }
+                    }}
+                    className="w-12 h-14 object-cover rounded-lg border border-white/10"
+                  />
+                  <p className="text-[10px] text-[#858585] truncate flex-1">
+                    Active Cover: {newProduct.images[0]}
+                  </p>
+                </div>
               </div>
 
               <button

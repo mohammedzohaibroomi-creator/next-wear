@@ -48,12 +48,24 @@ export default function ProductCard({ product }) {
           src={primaryImage}
           alt={product.name}
           loading="lazy"
+          onError={(e) => {
+            if (!e.currentTarget.dataset.fb) {
+              e.currentTarget.dataset.fb = '1';
+              e.currentTarget.src = '/images/prod-oversized-tee.jpg';
+            }
+          }}
           className="w-full h-full object-cover transition-all duration-700 group-hover:scale-105 group-hover:opacity-0"
         />
         <img
           src={secondaryImage}
           alt={`${product.name} alternate view`}
           loading="lazy"
+          onError={(e) => {
+            if (!e.currentTarget.dataset.fb) {
+              e.currentTarget.dataset.fb = '1';
+              e.currentTarget.src = '/images/prod-oversized-tee.jpg';
+            }
+          }}
           className="absolute inset-0 w-full h-full object-cover opacity-0 scale-105 transition-all duration-700 group-hover:opacity-100 group-hover:scale-100"
         />
 

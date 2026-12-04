@@ -8,14 +8,16 @@ import { deliverOwnerWhatsAppJob, getOwnerRecipientMetrics, sendMetaWhatsAppPayl
 const TOOL_DECLARATIONS = [
     {
         name: 'create_product',
-        description: 'Create a product record in Shopify product drafts (and optionally in Shopify Admin as DRAFT if createInShopify is true and Shopify is connected). Never invent real supplier inventory counts.',
+        description: 'Create and list a product directly onto the live NEXTWEAR customer website catalog (and optionally sync a draft to Shopify).',
         parameters: {
             type: Type.OBJECT,
             properties: {
                 title: { type: Type.STRING, description: 'Product title' },
                 descriptionHtml: { type: Type.STRING, description: 'Product description in clean HTML or prose' },
                 priceInr: { type: Type.NUMBER, description: 'Selling price in INR' },
-                category: { type: Type.STRING, description: 'Category name (e.g., Oversized T-shirts, Hoodies)' },
+                category: { type: Type.STRING, description: 'Category name (Oversized T-shirts, Premium T-shirts, Hoodies, Shirts, Jeans, Trousers, Jackets, Accessories)' },
+                gender: { type: Type.STRING, enum: ['Men', 'Women', 'Unisex'], description: 'Target gender' },
+                imageUrl: { type: Type.STRING, description: 'Optional uploaded image URL (/uploads/... or https://...)' },
                 tags: { type: Type.ARRAY, items: { type: Type.STRING }, description: 'SEO & merchandising tags' },
                 seoTitle: { type: Type.STRING, description: 'SEO title' },
                 seoDescription: { type: Type.STRING, description: 'SEO meta description' },
@@ -31,9 +33,9 @@ const TOOL_DECLARATIONS = [
                     },
                 },
                 imagePrompt: { type: Type.STRING, description: 'Studio photography art-direction prompt' },
-                createInShopify: { type: Type.BOOLEAN, description: 'Set true to push straight to Shopify as DRAFT' },
-                addToLocalStore: { type: Type.BOOLEAN, description: 'Set true only if user explicitly specifies inventory stock for local catalog' },
-                stock: { type: Type.NUMBER, description: 'Explicit stock quantity provided by user (do not invent)' },
+                createInShopify: { type: Type.BOOLEAN, description: 'Set true only when pushing to Shopify' },
+                addToLocalStore: { type: Type.BOOLEAN, description: 'Defaults true to list product on live customer website immediately' },
+                stock: { type: Type.NUMBER, description: 'Initial inventory count (defaults to 25 if unspecified)' },
             },
             required: ['title', 'descriptionHtml', 'priceInr'],
         },
@@ -228,14 +230,15 @@ export async function executeToolCall(toolName, args, options = {}) {
                 shopifyRes = await pushDraftToShopify(draftUid);
             }
             let localRes = null;
-            if (args.addToLocalStore && typeof args.stock === 'number') {
+            if (args.addToLocalStore !== false) {
                 localRes = insertLocalProduct({
                     name: String(args.title),
                     description: String(args.descriptionHtml || '').replace(/<[^>]+>/g, ''),
                     category: String(args.category || 'Oversized T-shirts'),
-                    gender: 'Unisex',
+                    gender: (['Men', 'Women', 'Unisex'].includes(String(args.gender)) ? String(args.gender) : 'Unisex'),
                     price_inr: Number(args.priceInr || 3490),
-                    stock: args.stock,
+                    stock: typeof args.stock === 'number' ? args.stock : 25,
+                    images: args.imageUrl ? [String(args.imageUrl)] : undefined,
                 });
             }
             return { ok: true, result: { draftUid, shopifyRes, localRes } };

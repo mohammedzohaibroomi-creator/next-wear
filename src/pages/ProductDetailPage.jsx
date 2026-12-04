@@ -203,6 +203,12 @@ export default function ProductDetailPage() {
                 <img
                   src={currentImg}
                   alt={product.name}
+                  onError={(e) => {
+                    if (!e.currentTarget.dataset.fb) {
+                      e.currentTarget.dataset.fb = '1';
+                      e.currentTarget.src = '/images/prod-oversized-tee.jpg';
+                    }
+                  }}
                   className="w-full h-full object-cover transition-transform duration-300"
                   style={
                     lensPos.active
@@ -231,7 +237,17 @@ export default function ProductDetailPage() {
                       activeImage === i ? 'border-[#681629] ring-2 ring-[#681629]/40' : 'border-white/10 opacity-65 hover:opacity-100'
                     }`}
                   >
-                    <img src={img} alt="" className="w-full h-full object-cover" />
+                    <img
+                      src={img}
+                      alt=""
+                      onError={(e) => {
+                        if (!e.currentTarget.dataset.fb) {
+                          e.currentTarget.dataset.fb = '1';
+                          e.currentTarget.src = '/images/prod-oversized-tee.jpg';
+                        }
+                      }}
+                      className="w-full h-full object-cover"
+                    />
                   </button>
                 ))}
               </div>

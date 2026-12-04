@@ -32,6 +32,18 @@ function ScrollToTop() {
   return null;
 }
 
+function FloatingWidgets() {
+  const { pathname } = useLocation();
+  if (pathname.startsWith('/admin')) return null;
+  return (
+    <>
+      <WhatsAppButton />
+      <CustomerChatWidget />
+      <MobileBottomNav />
+    </>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -60,9 +72,7 @@ export default function App() {
               <CartDrawer />
               <AuthModal />
               <SearchModal />
-              <WhatsAppButton />
-              <CustomerChatWidget />
-              <MobileBottomNav />
+              <FloatingWidgets />
             </div>
           </StoreProvider>
         </CartProvider>

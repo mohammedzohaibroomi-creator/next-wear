@@ -41,10 +41,10 @@ router.get('/', (req, res) => {
     params.push(Number(maxPrice));
   }
 
-  let orderBy = 'is_featured DESC, id ASC';
+  let orderBy = '(id > 16) DESC, is_featured DESC, id DESC';
   if (sort === 'price_asc') orderBy = 'price_inr ASC';
   else if (sort === 'price_desc') orderBy = 'price_inr DESC';
-  else if (sort === 'newest') orderBy = 'is_new_arrival DESC, id DESC';
+  else if (sort === 'newest') orderBy = 'id DESC';
 
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
   const rows = db.prepare(`SELECT * FROM products ${whereClause} ORDER BY ${orderBy}`).all(...params);
