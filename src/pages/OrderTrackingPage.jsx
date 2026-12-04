@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { PackageCheck, Search, Truck, CheckCircle2, Clock } from 'lucide-react';
+import { PackageCheck, Receipt, Search, Truck, CheckCircle2, Clock } from 'lucide-react';
 import { apiFetch, formatINR } from '../lib/api';
+import InvoiceModal from '../components/InvoiceModal';
 
 const STAGES = ['Placed', 'Confirmed', 'Tailoring & QC', 'Shipped', 'Out for Delivery', 'Delivered'];
 
@@ -10,6 +11,8 @@ export default function OrderTrackingPage() {
   const initialOrder = searchParams.get('order') || 'NW-2026-1042';
   const [orderNumber, setOrderNumber] = useState(initialOrder);
   const [order, setOrder] = useState(null);
+  const [invoice, setInvoice] = useState(null);
+  const [showInvoice, setShowInvoice] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -20,8 +23,10 @@ export default function OrderTrackingPage() {
     try {
       const data = await apiFetch(`/api/orders/track/${encodeURIComponent(num.trim())}`);
       setOrder(data.order);
+      setInvoice(data.invoice || null);
     } catch (err) {
       setOrder(null);
+      setInvoice(null);
       setError(err.message);
     } finally {
       setLoading(false);
@@ -92,11 +97,20 @@ export default function OrderTrackingPage() {
                   Recipient: {order.customer_name} • {order.city}, {order.state}
                 </p>
               </div>
-              <div className="text-right">
+              <div className="text-right space-y-2">
                 <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#681629]/30 border border-[#681629] text-xs uppercase tracking-widest text-[#E8DFD3]">
                   <Truck className="w-3.5 h-3.5" /> {order.order_status}
                 </span>
-                <p className="font-display text-lg font-bold mt-2">{formatINR(order.total_inr)}</p>
+                <p className="font-display text-lg font-bold">{formatINR(order.total_inr)}</p>
+                {invoice && (
+                  <button
+                    type="button"
+                    onClick={() => setShowInvoice(true)}
+                    className="px-4 py-1.5 rounded-full bg-white/10 hover:bg-[#681629] text-[10px] uppercase tracking-widest inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Receipt className="w-3.5 h-3.5" /> GST Invoice ({invoice.invoice_number})
+                  </button>
+                )}
               </div>
             </div>
 
@@ -182,6 +196,9 @@ export default function OrderTrackingPage() {
           </div>
         )}
       </div>
+      {showInvoice && invoice && (
+        <InvoiceModal invoice={invoice} onClose={() => setShowInvoice(false)} />
+      )}
     </div>
   );
 }

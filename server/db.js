@@ -149,6 +149,33 @@ export function initDatabase() {
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS invoices (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      invoice_number TEXT NOT NULL UNIQUE,
+      order_id INTEGER NOT NULL UNIQUE,
+      order_number TEXT NOT NULL UNIQUE,
+      customer_name TEXT NOT NULL,
+      customer_email TEXT NOT NULL,
+      customer_phone TEXT NOT NULL,
+      billing_state TEXT NOT NULL DEFAULT 'Telangana',
+      billing_address_json TEXT NOT NULL DEFAULT '{}',
+      items_json TEXT NOT NULL DEFAULT '[]',
+      hsn_code TEXT NOT NULL DEFAULT '6109',
+      gst_rate_percent INTEGER NOT NULL DEFAULT 12,
+      taxable_value_inr INTEGER NOT NULL,
+      cgst_inr INTEGER NOT NULL DEFAULT 0,
+      sgst_inr INTEGER NOT NULL DEFAULT 0,
+      igst_inr INTEGER NOT NULL DEFAULT 0,
+      discount_inr INTEGER NOT NULL DEFAULT 0,
+      shipping_inr INTEGER NOT NULL DEFAULT 0,
+      total_inr INTEGER NOT NULL,
+      payment_method TEXT NOT NULL DEFAULT 'COD',
+      billing_status TEXT NOT NULL DEFAULT 'generated' CHECK(billing_status IN ('generated', 'settled', 'void')),
+      generated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      settled_at TEXT DEFAULT NULL,
+      FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+    );
   `);
 
   // Safe schema migration for existing databases
@@ -161,6 +188,7 @@ export function initDatabase() {
   }
 
   seedInitialData();
+  syncAllOrderInvoices();
 }
 
 function seedInitialData() {
@@ -891,4 +919,116 @@ export function serializeOrder(row) {
     created_at: row.created_at,
     updated_at: row.updated_at,
   };
+}
+
+export function serializeInvoice(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    invoice_number: row.invoice_number,
+    order_id: row.order_id,
+    order_number: row.order_number,
+    customer_name: row.customer_name,
+    customer_email: row.customer_email,
+    customer_phone: row.customer_phone,
+    billing_state: row.billing_state,
+    billing_address: JSON.parse(row.billing_address_json || '{}'),
+    items: JSON.parse(row.items_json || '[]'),
+    hsn_code: row.hsn_code,
+    gst_rate_percent: row.gst_rate_percent,
+    taxable_value_inr: row.taxable_value_inr,
+    cgst_inr: row.cgst_inr,
+    sgst_inr: row.sgst_inr,
+    igst_inr: row.igst_inr,
+    discount_inr: row.discount_inr,
+    shipping_inr: row.shipping_inr,
+    total_inr: row.total_inr,
+    payment_method: row.payment_method,
+    billing_status: row.billing_status,
+    generated_at: row.generated_at,
+    settled_at: row.settled_at,
+    seller: {
+      name: 'NEXTWEAR INDIA PVT. LTD.',
+      gstin: '36AAACN2026F1Z5',
+      address: 'Borabanda Atelier, Hyderabad, Telangana 500018',
+      phone: '+91 70139 28603 / +91 83338 50878',
+    },
+  };
+}
+
+export function createAutoInvoiceForOrder(orderRow) {
+  if (!orderRow) return null;
+  const existing = db.prepare('SELECT * FROM invoices WHERE order_id = ?').get(orderRow.id);
+  if (existing) return serializeInvoice(existing);
+
+  const addr = JSON.parse(orderRow.shipping_address_json || '{}');
+  const state = String(addr.state || 'Telangana').trim() || 'Telangana';
+  const netMerchandise = Math.max(0, Number(orderRow.subtotal_inr || 0) - Number(orderRow.discount_inr || 0));
+  const gstRate = 12;
+  const taxableValue = Math.round(netMerchandise / (1 + gstRate / 100));
+  const totalGst = Math.max(0, netMerchandise - taxableValue);
+  const isIntraState = state.toLowerCase() === 'telangana';
+  const cgst = isIntraState ? Math.floor(totalGst / 2) : 0;
+  const sgst = isIntraState ? totalGst - cgst : 0;
+  const igst = isIntraState ? 0 : totalGst;
+
+  const billingStatus =
+    orderRow.order_status === 'Cancelled'
+      ? 'void'
+      : orderRow.order_status === 'Delivered' || orderRow.payment_status === 'paid'
+      ? 'settled'
+      : 'generated';
+
+  const seqRow = db.prepare('SELECT COALESCE(MAX(id), 0) + 1 AS nextSeq FROM invoices').get();
+  const invoiceNumber = `INV-NW-2026-${String(seqRow.nextSeq).padStart(4, '0')}`;
+
+  db.prepare(
+    `INSERT INTO invoices (
+      invoice_number, order_id, order_number, customer_name, customer_email, customer_phone,
+      billing_state, billing_address_json, items_json, hsn_code, gst_rate_percent,
+      taxable_value_inr, cgst_inr, sgst_inr, igst_inr, discount_inr, shipping_inr, total_inr,
+      payment_method, billing_status, settled_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, '6109', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(
+    invoiceNumber,
+    orderRow.id,
+    orderRow.order_number,
+    orderRow.customer_name,
+    orderRow.customer_email,
+    orderRow.customer_phone,
+    state,
+    orderRow.shipping_address_json || '{}',
+    orderRow.items_json || '[]',
+    gstRate,
+    taxableValue,
+    cgst,
+    sgst,
+    igst,
+    Number(orderRow.discount_inr || 0),
+    Number(orderRow.shipping_inr || 0),
+    Number(orderRow.total_inr || 0),
+    orderRow.payment_method || 'COD',
+    billingStatus,
+    billingStatus === 'settled' ? orderRow.updated_at || orderRow.created_at : null
+  );
+
+  const created = db.prepare('SELECT * FROM invoices WHERE invoice_number = ?').get(invoiceNumber);
+  return serializeInvoice(created);
+}
+
+export function syncAllOrderInvoices() {
+  const unbilled = db
+    .prepare(
+      `SELECT o.* FROM orders o
+       LEFT JOIN invoices i ON i.order_id = o.id
+       WHERE i.id IS NULL
+       ORDER BY o.id ASC`
+    )
+    .all();
+
+  const created = [];
+  for (const ord of unbilled) {
+    created.push(createAutoInvoiceForOrder(ord));
+  }
+  return created;
 }

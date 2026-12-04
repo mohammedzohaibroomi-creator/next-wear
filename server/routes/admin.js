@@ -3,7 +3,15 @@ import multer from 'multer';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import { db, serializeOrder, serializeProduct, UPLOADS_DIR } from '../db.js';
+import {
+  createAutoInvoiceForOrder,
+  db,
+  serializeInvoice,
+  serializeOrder,
+  serializeProduct,
+  syncAllOrderInvoices,
+  UPLOADS_DIR,
+} from '../db.js';
 import { requireAdmin, requireAuth } from '../middleware/auth.js';
 
 const router = Router();
@@ -260,11 +268,24 @@ router.patch('/orders/:id/status', (req, res) => {
     });
   }
 
+  const nextPaymentStatus =
+    nextStatus === 'Delivered' ? 'paid' : paymentStatus || existing.payment_status;
+
   db.prepare(
     "UPDATE orders SET order_status = ?, payment_status = ?, tracking_events_json = ?, updated_at = datetime('now') WHERE id = ?"
-  ).run(nextStatus, paymentStatus || existing.payment_status, JSON.stringify(events), id);
+  ).run(nextStatus, nextPaymentStatus, JSON.stringify(events), id);
 
+  // Auto-Billing lifecycle sync: settle invoice on Delivered, void on Cancelled
   const updated = db.prepare('SELECT * FROM orders WHERE id = ?').get(id);
+  createAutoInvoiceForOrder(updated);
+  if (nextStatus === 'Delivered') {
+    db.prepare(
+      "UPDATE invoices SET billing_status = 'settled', settled_at = COALESCE(settled_at, datetime('now')) WHERE order_id = ?"
+    ).run(id);
+  } else if (nextStatus === 'Cancelled') {
+    db.prepare("UPDATE invoices SET billing_status = 'void' WHERE order_id = ?").run(id);
+  }
+
   const serialized = serializeOrder(updated);
 
   // Build automated Customer WhatsApp tracking notification
@@ -277,6 +298,65 @@ router.patch('/orders/:id/status', (req, res) => {
     : null;
 
   res.json({ order: serialized, whatsappNotifyUrl, whatsappMessage });
+});
+
+// Auto Billing & GST Invoices Ledger
+function getBillingLedgerPayload() {
+  syncAllOrderInvoices();
+  const rows = db.prepare('SELECT * FROM invoices ORDER BY id DESC').all();
+  const invoices = rows.map(serializeInvoice);
+  const active = invoices.filter((inv) => inv.billing_status !== 'void');
+  const totalBilledInr = active.reduce((acc, inv) => acc + Number(inv.total_inr || 0), 0);
+  const totalTaxCollectedInr = active.reduce(
+    (acc, inv) => acc + Number(inv.cgst_inr || 0) + Number(inv.sgst_inr || 0) + Number(inv.igst_inr || 0),
+    0
+  );
+  const settledInr = active
+    .filter((inv) => inv.billing_status === 'settled')
+    .reduce((acc, inv) => acc + Number(inv.total_inr || 0), 0);
+  const pendingCodCollectionInr = active
+    .filter((inv) => inv.billing_status === 'generated')
+    .reduce((acc, inv) => acc + Number(inv.total_inr || 0), 0);
+
+  return {
+    kpis: {
+      invoiceCount: invoices.length,
+      settledCount: active.filter((i) => i.billing_status === 'settled').length,
+      totalBilledInr,
+      totalTaxCollectedInr,
+      settledInr,
+      pendingCodCollectionInr,
+    },
+    rules: {
+      autoGenerateOnOrderCreate: true,
+      autoSettleOnDelivered: true,
+      gstRatePercent: 12,
+      homeState: 'Telangana',
+    },
+    invoices,
+  };
+}
+
+router.get('/billing', (_req, res) => {
+  res.json(getBillingLedgerPayload());
+});
+
+router.post('/billing/sync', (_req, res) => {
+  const synced = syncAllOrderInvoices();
+  res.json({ newlyGenerated: synced.length, ...getBillingLedgerPayload() });
+});
+
+router.post('/billing/:invoiceNumber/settle', (req, res) => {
+  const invNum = String(req.params.invoiceNumber || '').trim();
+  const inv = db.prepare('SELECT * FROM invoices WHERE UPPER(invoice_number) = UPPER(?)').get(invNum);
+  if (!inv) return res.status(404).json({ error: `Invoice ${invNum} not found.` });
+  db.prepare(
+    "UPDATE invoices SET billing_status = 'settled', settled_at = COALESCE(settled_at, datetime('now')) WHERE id = ?"
+  ).run(inv.id);
+  db.prepare("UPDATE orders SET payment_status = 'paid', updated_at = datetime('now') WHERE id = ?").run(
+    inv.order_id
+  );
+  res.json({ ok: true, ...getBillingLedgerPayload() });
 });
 
 // Customers

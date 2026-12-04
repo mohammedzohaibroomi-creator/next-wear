@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   CheckCircle2,
+  Receipt,
   ShieldCheck,
   Tag,
   Truck,
 } from 'lucide-react';
+import InvoiceModal from '../components/InvoiceModal';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
@@ -49,6 +51,8 @@ export default function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [confirmedOrder, setConfirmedOrder] = useState(null);
+  const [confirmedInvoice, setConfirmedInvoice] = useState(null);
+  const [showInvoiceModal, setShowInvoiceModal] = useState(false);
 
   const discount = appliedCoupon ? appliedCoupon.discount_inr : 0;
   const threshold = config.freeShippingThresholdInr || 4999;
@@ -98,6 +102,7 @@ export default function CheckoutPage() {
       });
       clearCart();
       setConfirmedOrder(data.order);
+      setConfirmedInvoice(data.invoice || null);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -135,6 +140,12 @@ export default function CheckoutPage() {
           </div>
 
           <div className="p-5 rounded-2xl bg-[#101010] border border-white/10 text-left space-y-2 text-xs">
+            {confirmedInvoice && (
+              <div className="flex justify-between">
+                <span className="text-[#858585]">Auto-Generated Invoice</span>
+                <span className="font-semibold text-[#E8DFD3]">{confirmedInvoice.invoice_number}</span>
+              </div>
+            )}
             <div className="flex justify-between">
               <span className="text-[#858585]">Payment Method</span>
               <span className="font-semibold">{confirmedOrder.payment_method}</span>
@@ -152,6 +163,15 @@ export default function CheckoutPage() {
           </div>
 
           <div className="flex flex-wrap justify-center gap-4 pt-2">
+            {confirmedInvoice && (
+              <button
+                type="button"
+                onClick={() => setShowInvoiceModal(true)}
+                className="px-7 py-3.5 rounded-full bg-[#151515] border border-[#681629] hover:bg-[#681629]/30 text-xs uppercase tracking-[0.22em] font-semibold inline-flex items-center gap-2 cursor-pointer"
+              >
+                <Receipt className="w-4 h-4" /> View GST Invoice
+              </button>
+            )}
             <Link
               to={`/track-order?order=${confirmedOrder.order_number}`}
               className="px-7 py-3.5 rounded-full bg-[#681629] hover:bg-[#8a2139] text-xs uppercase tracking-[0.22em] font-semibold"
@@ -166,6 +186,9 @@ export default function CheckoutPage() {
             </Link>
           </div>
         </div>
+        {showInvoiceModal && confirmedInvoice && (
+          <InvoiceModal invoice={confirmedInvoice} onClose={() => setShowInvoiceModal(false)} />
+        )}
       </div>
     );
   }

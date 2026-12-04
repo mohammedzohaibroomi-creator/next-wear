@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { db, serializeOrder } from '../db.js';
+import { createAutoInvoiceForOrder, db, serializeInvoice, serializeOrder } from '../db.js';
 import { optionalAuth, requireAuth } from '../middleware/auth.js';
 
 const router = Router();
@@ -206,7 +206,8 @@ router.post('/', optionalAuth, (req, res) => {
 
     db.exec('COMMIT');
     const created = db.prepare('SELECT * FROM orders WHERE id = ?').get(insertResult.lastInsertRowid);
-    res.status(201).json({ order: serializeOrder(created) });
+    const invoice = createAutoInvoiceForOrder(created);
+    res.status(201).json({ order: serializeOrder(created), invoice });
   } catch (err) {
     db.exec('ROLLBACK');
     res.status(400).json({ error: err.message || 'Could not place order.' });
@@ -220,6 +221,18 @@ router.get('/my', requireAuth, (req, res) => {
   res.json({ orders: rows.map(serializeOrder) });
 });
 
+router.get('/invoice/:orderNumber', (req, res) => {
+  const { orderNumber } = req.params;
+  const orderRow = db
+    .prepare('SELECT * FROM orders WHERE UPPER(order_number) = UPPER(?)')
+    .get(String(orderNumber).trim());
+  if (!orderRow) {
+    return res.status(404).json({ error: `Order ${orderNumber} not found.` });
+  }
+  const invoice = createAutoInvoiceForOrder(orderRow);
+  res.json({ invoice });
+});
+
 router.get('/track/:orderNumber', (req, res) => {
   const { orderNumber } = req.params;
   const row = db
@@ -229,6 +242,8 @@ router.get('/track/:orderNumber', (req, res) => {
     return res.status(404).json({ error: `Order ${orderNumber} not found.` });
   }
   const order = serializeOrder(row);
+  const invRow = db.prepare('SELECT * FROM invoices WHERE order_id = ?').get(order.id);
+  const invoice = invRow ? serializeInvoice(invRow) : createAutoInvoiceForOrder(row);
   // Redact full street line on public track lookup unless only summary is needed
   res.json({
     order: {
@@ -243,7 +258,9 @@ router.get('/track/:orderNumber', (req, res) => {
       order_status: order.order_status,
       tracking_events: order.tracking_events,
       created_at: order.created_at,
+      invoice_number: invoice?.invoice_number || null,
     },
+    invoice,
   });
 });
 
