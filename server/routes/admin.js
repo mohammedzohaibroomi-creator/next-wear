@@ -612,10 +612,29 @@ router.get('/notifications', (_req, res) => {
   res.json({ notifications });
 });
 
-// Contact & Concierge Inquiries
+// Contact & Live Chat Sessions
 router.get('/messages', (_req, res) => {
   const messages = db.prepare('SELECT * FROM contact_messages ORDER BY id DESC').all();
-  res.json({ messages });
+  const liveChats = db
+    .prepare('SELECT * FROM live_chat_sessions ORDER BY updated_at DESC LIMIT 50')
+    .all()
+    .map((c) => ({ ...c, messages: JSON.parse(c.messages_json || '[]') }));
+  res.json({ messages, liveChats });
+});
+
+router.post('/live-chats/:sessionId/reply', (req, res) => {
+  const sid = String(req.params.sessionId || '').trim();
+  const text = String(req.body?.text || '').trim();
+  if (!text) return res.status(400).json({ error: 'Reply text is required.' });
+  const row = db.prepare('SELECT * FROM live_chat_sessions WHERE session_id = ?').get(sid);
+  if (!row) return res.status(404).json({ error: 'Live chat session not found.' });
+  const msgs = JSON.parse(row.messages_json || '[]');
+  msgs.push({ id: `adm_${Date.now()}`, role: 'admin', text, time: new Date().toISOString() });
+  db.prepare(
+    "UPDATE live_chat_sessions SET messages_json = ?, unread_admin = 0, updated_at = datetime('now') WHERE session_id = ?"
+  ).run(JSON.stringify(msgs.slice(-50)), sid);
+  const updated = db.prepare('SELECT * FROM live_chat_sessions WHERE session_id = ?').get(sid);
+  res.json({ ok: true, chat: { ...updated, messages: JSON.parse(updated.messages_json || '[]') } });
 });
 
 // Update Admin Login Credentials

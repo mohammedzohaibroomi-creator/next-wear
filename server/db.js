@@ -176,6 +176,15 @@ export function initDatabase() {
       settled_at TEXT DEFAULT NULL,
       FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
     );
+
+    CREATE TABLE IF NOT EXISTS live_chat_sessions (
+      session_id TEXT PRIMARY KEY,
+      customer_name TEXT NOT NULL DEFAULT 'Storefront Visitor',
+      customer_contact TEXT NOT NULL DEFAULT '',
+      messages_json TEXT NOT NULL DEFAULT '[]',
+      unread_admin INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
   `);
 
   // Safe schema migration for existing databases
