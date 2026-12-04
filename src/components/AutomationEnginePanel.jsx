@@ -41,7 +41,7 @@ function StatusPill({ ok, labelOk = 'Connected', labelFail = 'Missing Credential
   );
 }
 
-export default function AutomationEnginePanel({ mode, apiFetch, notify, formatINR }) {
+export default function AutomationEnginePanel({ mode, apiFetch, notify, formatINR, onStoreChanged }) {
   const [monitor, setMonitor] = useState(null);
   const [healthChecks, setHealthChecks] = useState(null);
   const [loadingMonitor, setLoadingMonitor] = useState(false);
@@ -122,6 +122,7 @@ export default function AutomationEnginePanel({ mode, apiFetch, notify, formatIN
         setPendingConfirm(null);
       }
       await loadMonitor();
+      onStoreChanged?.();
     } catch (err) {
       setMessages((prev) => [
         ...prev,
@@ -150,6 +151,7 @@ export default function AutomationEnginePanel({ mode, apiFetch, notify, formatIN
       ]);
       setPendingConfirm(null);
       await loadMonitor();
+      onStoreChanged?.();
     } catch (err) {
       notify(err.message);
     } finally {
@@ -355,7 +357,7 @@ export default function AutomationEnginePanel({ mode, apiFetch, notify, formatIN
                     <div className="text-[10px] uppercase tracking-widest text-[#858585] mb-1">
                       {m.role === 'user' ? 'Owner Command' : 'Gemini AI Store Manager'}
                     </div>
-                    {m.text}
+                    {String(m.text || '').replace(/\*\*(.+?)\*\*/g, '$1')}
                     {m.toolTrace && m.toolTrace.length > 0 && (
                       <div className="mt-2 pt-2 border-t border-white/10 space-y-1">
                         {m.toolTrace.map((t, ti) => (

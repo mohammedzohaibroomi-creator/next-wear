@@ -37,6 +37,7 @@ import {
 import AIAgentDrawer from './components/AIAgentDrawer';
 import AutomationEnginePanel from './components/AutomationEnginePanel';
 import BillingPanel from './components/BillingPanel';
+import { PLACEHOLDER_PRODUCT_IMAGE, SafeImg } from './lib/media';
 import { downloadBrandedProductQr } from './lib/productQr';
 
 const STOREFRONT_URL =
@@ -85,9 +86,9 @@ const EMPTY_PRODUCT = {
     { name: 'Midnight Black', hex: '#101010' },
     { name: 'Burgundy', hex: '#681629' },
   ],
-  images: ['/images/prod-oversized-tee.jpg'],
+  images: [PLACEHOLDER_PRODUCT_IMAGE],
   fabric_spec: '320 GSM • Supima Cotton',
-  is_featured: false,
+  is_featured: true,
   is_new_arrival: true,
   is_best_seller: false,
   is_trending: false,
@@ -148,6 +149,10 @@ export default function App() {
   const [aiDrawerOpen, setAiDrawerOpen] = useState(false);
   const [waShipAlert, setWaShipAlert] = useState(null);
   const [credForm, setCredForm] = useState({ email: '', password: '' });
+  const [uploadingMedia, setUploadingMedia] = useState(false);
+  const [aiAsking, setAiAsking] = useState(false);
+  const [lastCreatedProduct, setLastCreatedProduct] = useState(null);
+  const [imageUrlInput, setImageUrlInput] = useState('');
 
   // Product Form (Create + Full Edit)
   const [productForm, setProductForm] = useState(EMPTY_PRODUCT);
@@ -314,36 +319,67 @@ export default function App() {
     setUser(null);
   };
 
-  const handleFileUpload = async (file, onUrl) => {
+  const handleFileUpload = async (file, onUrl, inputEl) => {
     if (!file) return;
+    setUploadingMedia(true);
     const fd = new FormData();
     fd.append('image', file);
     try {
       const res = await apiFetch('/api/admin/upload', { method: 'POST', body: fd });
       onUrl(res.url);
-      notify('Image uploaded to shared storefront media.');
+      notify('Photo uploaded & synced with customer storefront.');
     } catch (err) {
       notify(err.message);
+    } finally {
+      if (inputEl) inputEl.value = '';
+      setUploadingMedia(false);
     }
+  };
+
+  const appendProductImageUrl = (url) => {
+    const cleanUrl = String(url || '').trim();
+    if (!cleanUrl) return;
+    setProductForm((p) => {
+      const filtered = (p.images || []).filter(
+        (img) => img && img !== PLACEHOLDER_PRODUCT_IMAGE && img !== cleanUrl
+      );
+      return { ...p, images: [cleanUrl, ...filtered] };
+    });
   };
 
   const handleSaveProduct = async (e) => {
     e.preventDefault();
+    const cleanName = String(productForm.name || '').trim();
+    if (!cleanName || !Number(productForm.price_inr)) {
+      notify('Enter product title and valid selling price (₹).');
+      return;
+    }
+    const cleanDesc =
+      String(productForm.description || '').trim() ||
+      `${cleanName} — crafted for NEXTWEAR in ${productForm.category || 'Apparel'} (${productForm.fabric_spec || '320 GSM Cotton'}).`;
+    const customImgs = (productForm.images || []).filter((u) => u && u !== PLACEHOLDER_PRODUCT_IMAGE);
+    const finalImgs =
+      customImgs.length > 0
+        ? customImgs
+        : productForm.images?.length
+        ? productForm.images
+        : [PLACEHOLDER_PRODUCT_IMAGE];
+
     const payload = {
-      name: productForm.name,
+      name: cleanName,
       subtitle: productForm.subtitle,
-      description: productForm.description,
+      description: cleanDesc,
       category: productForm.category,
       gender: productForm.gender,
       price_inr: Number(productForm.price_inr),
       compare_at_inr: productForm.compare_at_inr ? Number(productForm.compare_at_inr) : null,
-      stock: Number(productForm.stock),
+      stock: Number(productForm.stock || 25),
       sizes: productForm.sizesText
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean),
       colors: productForm.colors,
-      images: productForm.images,
+      images: finalImgs,
       fabric_spec: productForm.fabric_spec,
       is_featured: Boolean(productForm.is_featured),
       is_new_arrival: Boolean(productForm.is_new_arrival),
@@ -355,17 +391,19 @@ export default function App() {
 
     try {
       if (productForm.id) {
-        await apiFetch(`/api/admin/products/${productForm.id}`, {
+        const res = await apiFetch(`/api/admin/products/${productForm.id}`, {
           method: 'PUT',
           body: JSON.stringify(payload),
         });
-        notify(`Updated "${payload.name}" on live storefront.`);
+        if (res.product) setLastCreatedProduct(res.product);
+        notify(`Updated "${payload.name}" on customer website.`);
       } else {
-        await apiFetch('/api/admin/products', {
+        const res = await apiFetch('/api/admin/products', {
           method: 'POST',
           body: JSON.stringify(payload),
         });
-        notify(`Published "${payload.name}" to live storefront.`);
+        if (res.product) setLastCreatedProduct(res.product);
+        notify(`Published "${payload.name}" live to customer website!`);
       }
       setProductForm(EMPTY_PRODUCT);
       loadAll();
@@ -428,35 +466,32 @@ export default function App() {
     }
   };
 
-  const handleAskAI = (e) => {
+  const handleAskAI = async (e) => {
     e.preventDefault();
-    if (!aiQuestion.trim()) return;
+    if (!aiQuestion.trim() || aiAsking) return;
     const q = aiQuestion.trim();
-    const lower = q.toLowerCase();
-
-    let answer = '';
-    if (lower.includes('price') || lower.includes('t-shirt') || lower.includes('tee')) {
-      const tees = products.filter((p) => p.category.toLowerCase().includes('t-shirt'));
-      const avgTee = tees.length
-        ? Math.round(tees.reduce((s, p) => s + p.price_inr, 0) / tees.length)
-        : 3250;
-      answer = `You have ${tees.length} T-shirts averaging ${formatINR(avgTee)}. Pairing an Oversized Tee (₹3,490) with a Cap (₹2,290) pushes carts above your ${formatINR(settings.free_shipping_threshold_inr || 4999)} free-shipping threshold. Keep XL stocked across unisex tees.`;
-    } else if (lower.includes('coupon') || lower.includes('discount')) {
-      answer = `You currently have ${coupons.filter((c) => c.active).length} active coupons (${coupons
-        .filter((c) => c.active)
-        .map((c) => c.code)
-        .join(', ')}). Creating a limited 12% promo above ₹5,999 protects margin while lifting AOV.`;
-    } else if (lower.includes('stock') || lower.includes('inventory')) {
-      const low = products.filter((p) => p.stock <= 15);
-      answer = low.length
-        ? `${low.length} SKUs are low in stock: ${low.map((p) => `${p.name} (${p.stock})`).join(', ')}. Consider raising price ~8% or restocking soon.`
-        : 'All SKUs currently have healthy stock (>15 units).';
-    } else {
-      answer = `Store pulse: ${formatINR(analytics?.kpis?.totalRevenue || 0)} gross revenue across ${analytics?.kpis?.totalOrders || 0} orders (AOV ${formatINR(analytics?.kpis?.avgOrderValue || 0)}). COD is ${settings.cod_enabled === 'true' ? 'enabled' : 'disabled'}.`;
-    }
-
-    setAiReplies((prev) => [...prev, { role: 'user', text: q }, { role: 'assistant', text: answer }]);
     setAiQuestion('');
+    setAiReplies((prev) => [...prev, { role: 'user', text: q }]);
+    setAiAsking(true);
+    try {
+      const res = await apiFetch('/api/admin/ai-agent', {
+        method: 'POST',
+        body: JSON.stringify({ message: q, requireApproval: false }),
+      });
+      setAiReplies((prev) => [...prev, { role: 'assistant', text: res.reply }]);
+      if (
+        ['product_created', 'product_updated', 'product_deleted', 'coupon_created', 'settings_updated'].includes(
+          res.executedAction
+        )
+      ) {
+        if (res.product) setLastCreatedProduct(res.product);
+        loadAll();
+      }
+    } catch (err) {
+      setAiReplies((prev) => [...prev, { role: 'assistant', text: `AI Error: ${err.message}` }]);
+    } finally {
+      setAiAsking(false);
+    }
   };
 
   if (authChecking) {
@@ -627,6 +662,13 @@ export default function App() {
             )}
             <button
               type="button"
+              onClick={() => setAiDrawerOpen(true)}
+              className="px-3.5 py-2 rounded-full bg-gradient-to-r from-[#681629] to-[#8a2139] text-[#E8DFD3] text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer border border-[#E8DFD3]/20"
+            >
+              <Bot className="w-3.5 h-3.5" /> AI Agent 24/7
+            </button>
+            <button
+              type="button"
               onClick={enablePhoneNotifications}
               className="px-3.5 py-2 rounded-full bg-[#181818] border border-white/15 hover:border-[#681629] text-xs flex items-center gap-1.5 cursor-pointer"
             >
@@ -653,7 +695,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 pb-20 space-y-8">
         {/* TABS */}
         <div className="flex flex-wrap gap-2">
           {tabs.map((t) => {
@@ -677,12 +719,12 @@ export default function App() {
 
         {/* GEMINI AI COMMAND CENTER TAB */}
         {tab === 'cmd' && (
-          <AutomationEnginePanel mode="command" apiFetch={apiFetch} notify={notify} formatINR={formatINR} />
+          <AutomationEnginePanel mode="command" apiFetch={apiFetch} notify={notify} formatINR={formatINR} onStoreChanged={loadAll} />
         )}
 
         {/* AUTOMATION MONITOR TAB */}
         {tab === 'monitor' && (
-          <AutomationEnginePanel mode="monitor" apiFetch={apiFetch} notify={notify} formatINR={formatINR} />
+          <AutomationEnginePanel mode="monitor" apiFetch={apiFetch} notify={notify} formatINR={formatINR} onStoreChanged={loadAll} />
         )}
 
         {/* AUTO BILLING & GST INVOICES TAB */}
@@ -799,12 +841,13 @@ export default function App() {
                   <input
                     value={aiQuestion}
                     onChange={(e) => setAiQuestion(e.target.value)}
-                    placeholder="Ask about T-shirt prices, stock, or coupons..."
+                    placeholder="Ask Gemini AI about prices, stock, orders, or create products..."
                     className="flex-1 px-4 py-2.5 rounded-full bg-[#101010] border border-white/10 text-xs focus:outline-none focus:border-[#681629]"
                   />
                   <button
                     type="submit"
-                    className="p-2.5 rounded-full bg-[#681629] hover:bg-[#8a2139] cursor-pointer"
+                    disabled={aiAsking}
+                    className="p-2.5 rounded-full bg-[#681629] hover:bg-[#8a2139] disabled:opacity-50 cursor-pointer"
                     aria-label="Send to AI"
                   >
                     <Send className="w-4 h-4" />
@@ -893,6 +936,105 @@ export default function App() {
                       Cancel Edit
                     </button>
                   )}
+                </div>
+              </div>
+
+              {lastCreatedProduct && (
+                <div className="p-3 rounded-2xl bg-emerald-950/40 border border-emerald-500/40 flex items-center justify-between gap-2 text-xs">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-emerald-300 truncate">
+                      Live on Website: {lastCreatedProduct.name}
+                    </p>
+                    <p className="text-[10px] text-emerald-200/75">
+                      Visible in Shop &amp; New Drops immediately
+                    </p>
+                  </div>
+                  <a
+                    href={`${STOREFRONT_URL}/product/${lastCreatedProduct.slug}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold uppercase tracking-wider shrink-0 inline-flex items-center gap-1"
+                  >
+                    View <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+              )}
+
+              {/* Primary Photo Upload Zone (Front & Center) */}
+              <div className="p-3.5 rounded-2xl bg-[#101010] border border-dashed border-[#681629]/70 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#681629] hover:bg-[#8a2139] text-white text-xs font-semibold cursor-pointer">
+                    <Upload className="w-3.5 h-3.5" />
+                    {uploadingMedia ? 'Uploading Photo...' : 'Upload Product Photo'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      className="hidden"
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files || []);
+                        for (const f of files) {
+                          handleFileUpload(f, appendProductImageUrl, e.target);
+                        }
+                      }}
+                    />
+                  </label>
+                  <span className="text-[10px] text-[#858585]">
+                    {productForm.images.some((u) => u !== PLACEHOLDER_PRODUCT_IMAGE)
+                      ? 'Uploaded Photo Ready ✓'
+                      : 'JPG / PNG / WEBP'}
+                  </span>
+                </div>
+
+                <div className="flex gap-2">
+                  <input
+                    value={imageUrlInput}
+                    onChange={(e) => setImageUrlInput(e.target.value)}
+                    placeholder="Or paste photo URL..."
+                    className="flex-1 px-3 py-1.5 rounded-lg bg-[#161616] border border-white/10 text-[11px]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!imageUrlInput.trim()) return;
+                      appendProductImageUrl(imageUrlInput.trim());
+                      setImageUrlInput('');
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-[#681629] text-[11px] cursor-pointer"
+                  >
+                    Use URL
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {productForm.images.map((img, i) => (
+                    <div key={`${img}-${i}`} className="relative group">
+                      <SafeImg
+                        src={img}
+                        alt={`Product photo ${i + 1}`}
+                        className="w-16 h-20 object-cover rounded-lg border border-white/15 bg-[#161616]"
+                      />
+                      {i === 0 && (
+                        <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/80 text-[8px] uppercase text-[#E8DFD3]">
+                          Cover
+                        </span>
+                      )}
+                      {productForm.images.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setProductForm((p) => ({
+                              ...p,
+                              images: p.images.filter((_, idx) => idx !== i),
+                            }))
+                          }
+                          className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-red-600 text-[10px] flex items-center justify-center cursor-pointer"
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
+                  ))}
                 </div>
               </div>
 
@@ -985,11 +1127,10 @@ export default function App() {
               />
 
               <textarea
-                required
                 rows={3}
                 value={productForm.description}
                 onChange={(e) => setProductForm({ ...productForm, description: e.target.value })}
-                placeholder="Product description..."
+                placeholder="Product description (optional — AI auto-fills if blank)..."
                 className="w-full px-4 py-2.5 rounded-xl bg-[#101010] border border-white/10 text-xs"
               />
 
@@ -1072,44 +1213,10 @@ export default function App() {
                 ))}
               </div>
 
-              {/* Image Upload */}
-              <div className="p-3 rounded-xl bg-[#101010] border border-dashed border-white/20 space-y-2">
-                <label className="flex items-center justify-between text-xs cursor-pointer">
-                  <span className="flex items-center gap-2">
-                    <Upload className="w-4 h-4 text-[#8a2139]" /> Upload Product Image
-                  </span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) =>
-                      handleFileUpload(e.target.files?.[0], (url) =>
-                        setProductForm((p) => ({ ...p, images: [url, ...p.images] }))
-                      )
-                    }
-                  />
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {productForm.images.map((img, i) => (
-                    <div key={i} className="relative group">
-                      <img src={img} alt="" className="w-12 h-14 object-cover rounded-lg border border-white/10" />
-                      {productForm.images.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setProductForm((p) => ({
-                              ...p,
-                              images: p.images.filter((_, idx) => idx !== i),
-                            }))
-                          }
-                          className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-red-600 text-[10px] flex items-center justify-center cursor-pointer"
-                        >
-                          ×
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
+              {/* Additional Gallery Photos */}
+              <div className="p-3 rounded-xl bg-[#101010] border border-white/10 text-[11px] text-[#858585] flex items-center justify-between">
+                <span>Active Cover Photo:</span>
+                <span className="truncate max-w-[200px] text-[#E8DFD3]">{productForm.images?.[0]}</span>
               </div>
 
               {/* 360 Video & 3D Garment Model (.glb/.gltf) Uploaders */}
@@ -1177,10 +1284,10 @@ export default function App() {
                   className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-[#151515] border border-white/10"
                 >
                   <div className="flex items-center gap-4 min-w-0">
-                    <img
+                    <SafeImg
                       src={p.images?.[0]}
                       alt={p.name}
-                      className="w-14 h-16 rounded-xl object-cover bg-[#101010]"
+                      className="w-14 h-16 rounded-xl object-cover bg-[#101010] border border-white/10"
                     />
                     <div className="min-w-0">
                       <p className="text-sm font-semibold truncate">{p.name}</p>
@@ -1872,6 +1979,7 @@ export default function App() {
         onOpenChange={setAiDrawerOpen}
         apiFetch={apiFetch}
         onRefreshStore={loadAll}
+        showFloatingTrigger={false}
         autopilotEnabled={settings.ai_autopilot !== 'false'}
         onToggleAutopilot={async () => {
           const next = settings.ai_autopilot === 'false' ? 'true' : 'false';

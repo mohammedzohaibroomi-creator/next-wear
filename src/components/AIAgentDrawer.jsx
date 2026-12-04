@@ -3,6 +3,7 @@ import {
   Bot,
   Camera,
   Check,
+  ExternalLink,
   ImagePlus,
   Mic,
   MicOff,
@@ -13,6 +14,22 @@ import {
   Wand2,
   X,
 } from 'lucide-react';
+import { getStorefrontBaseUrl, SafeImg } from '../lib/media';
+
+function drawRoundedRectPath(ctx, x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w - radius, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+  ctx.lineTo(x + radius, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
 
 /**
  * Enhances a raw camera/uploaded photo into a dark obsidian NEXTWEAR studio plate
@@ -49,8 +66,7 @@ async function renderStudioProductImage(file) {
       ctx.save();
       ctx.shadowColor = 'rgba(104, 22, 41, 0.55)';
       ctx.shadowBlur = 36;
-      ctx.beginPath();
-      ctx.roundRect(dx, dy, drawW, drawH, 24);
+      drawRoundedRectPath(ctx, dx, dy, drawW, drawH, 24);
       ctx.clip();
       ctx.drawImage(img, dx, dy, drawW, drawH);
       ctx.restore();
@@ -58,8 +74,7 @@ async function renderStudioProductImage(file) {
       // Subtle architectural frame border
       ctx.strokeStyle = 'rgba(232, 223, 211, 0.18)';
       ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(dx, dy, drawW, drawH, 24);
+      drawRoundedRectPath(ctx, dx, dy, drawW, drawH, 24);
       ctx.stroke();
 
       URL.revokeObjectURL(url);
@@ -89,6 +104,7 @@ export default function AIAgentDrawer({
   autopilotEnabled,
   onToggleAutopilot,
   onNotify,
+  showFloatingTrigger = true,
 }) {
   const [messages, setMessages] = useState([
     {
@@ -104,6 +120,7 @@ export default function AIAgentDrawer({
   const [stagedImage, setStagedImage] = useState(null);
   const [studioMode, setStudioMode] = useState(true);
   const [pendingApproval, setPendingApproval] = useState(null);
+  const [lastPublishedProduct, setLastPublishedProduct] = useState(null);
 
   const recognitionRef = useRef(null);
   const endRef = useRef(null);
@@ -125,23 +142,34 @@ export default function AIAgentDrawer({
     }
   };
 
-  const handlePhotoSelect = async (file) => {
+  const handlePhotoSelect = async (file, inputEl) => {
     if (!file) return;
     setBusy(true);
     try {
-      const processed = studioMode ? await renderStudioProductImage(file) : file;
+      let fileToUpload = file;
+      if (studioMode) {
+        try {
+          fileToUpload = await renderStudioProductImage(file);
+        } catch {
+          // Gracefully fall back to original photo if browser canvas cannot decode format
+          fileToUpload = file;
+        }
+      }
       const fd = new FormData();
-      fd.append('image', processed);
+      fd.append('image', fileToUpload);
       const res = await apiFetch('/api/admin/upload', { method: 'POST', body: fd });
       setStagedImage(res.url);
-      const note = studioMode
-        ? 'AI Studio Image generated & staged! Now type or speak the product name and price (e.g. "Add oversized tee Obsidian Aura price 3490").'
-        : 'Photo uploaded & staged! Now tell me the product name and price.';
+      const note =
+        fileToUpload !== file
+          ? 'AI Studio Image generated & staged! Now type or speak the product name and price (e.g. "List obsidian tee price 3490").'
+          : 'Photo uploaded & staged! Now tell me the product name and price.';
       setMessages((m) => [...m, { role: 'assistant', text: note }]);
       speakText(note);
     } catch (err) {
+      setMessages((m) => [...m, { role: 'assistant', text: `Photo upload error: ${err.message}` }]);
       onNotify(err.message);
     } finally {
+      if (inputEl) inputEl.value = '';
       setBusy(false);
     }
   };
@@ -172,6 +200,7 @@ export default function AIAgentDrawer({
           res.executedAction
         )
       ) {
+        if (res.product) setLastPublishedProduct(res.product);
         setStagedImage(null);
         onRefreshStore();
       }
@@ -218,17 +247,19 @@ export default function AIAgentDrawer({
     setBusy(true);
     try {
       if (pendingApproval.type === 'create_product') {
-        await apiFetch('/api/admin/products', {
+        const createdRes = await apiFetch('/api/admin/products', {
           method: 'POST',
           body: JSON.stringify(pendingApproval.payload),
         });
+        if (createdRes.product) setLastPublishedProduct(createdRes.product);
         onNotify(`Approved & published "${pendingApproval.payload.name}"!`);
         speakText(`Approved and published ${pendingApproval.payload.name} to your live storefront.`);
       } else if (pendingApproval.type === 'update_product') {
-        await apiFetch(`/api/admin/products/${pendingApproval.productId}`, {
+        const updatedRes = await apiFetch(`/api/admin/products/${pendingApproval.productId}`, {
           method: 'PUT',
           body: JSON.stringify(pendingApproval.payload),
         });
+        if (updatedRes.product) setLastPublishedProduct(updatedRes.product);
         onNotify(`Approved update for "${pendingApproval.payload.name}"!`);
         speakText(`Updated ${pendingApproval.payload.name} on your live storefront.`);
       }
@@ -245,18 +276,18 @@ export default function AIAgentDrawer({
   return (
     <>
       {/* FLOATING POP SIDE BUTTON */}
-      {!open && (
+      {showFloatingTrigger && !open && (
         <button
           type="button"
           onClick={() => onOpenChange(true)}
-          className="fixed bottom-16 right-5 z-50 flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-gradient-to-r from-[#681629] to-[#8a2139] text-[#E8DFD3] shadow-[0_12px_40px_rgba(104,22,41,0.6)] hover:scale-105 transition-transform cursor-pointer border border-[#E8DFD3]/20"
+          className="fixed bottom-4 right-4 z-50 flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-[#681629] to-[#8a2139] text-[#E8DFD3] shadow-[0_12px_32px_rgba(104,22,41,0.55)] hover:scale-105 transition-transform cursor-pointer border border-[#E8DFD3]/20"
         >
           <span className="relative flex h-2.5 w-2.5">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
             <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400" />
           </span>
           <Bot className="w-4 h-4" />
-          <span className="text-xs font-bold uppercase tracking-[0.18em]">AI Agent 24/7</span>
+          <span className="text-[11px] font-bold uppercase tracking-[0.16em]">AI Agent 24/7</span>
         </button>
       )}
 
@@ -343,10 +374,10 @@ export default function AIAgentDrawer({
               {/* Staged AI Studio Photo Preview */}
               {stagedImage && (
                 <div className="p-3 rounded-2xl bg-[#18181d] border border-[#681629]/60 flex items-center gap-3">
-                  <img src={stagedImage} alt="Staged product" className="w-14 h-16 rounded-lg object-cover" />
+                  <SafeImg src={stagedImage} alt="Staged product" className="w-14 h-16 rounded-lg object-cover shrink-0 bg-[#101010]" />
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-semibold flex items-center gap-1">
-                      <Sparkles className="w-3.5 h-3.5 text-[#8a2139]" /> Photo Staged for AI
+                      <Sparkles className="w-3.5 h-3.5 text-[#8a2139]" /> Photo Staged Ready ✓
                     </p>
                     <p className="text-[11px] text-[#858585] truncate">{stagedImage}</p>
                   </div>
@@ -354,9 +385,32 @@ export default function AIAgentDrawer({
                     type="button"
                     onClick={() => setStagedImage(null)}
                     className="text-xs text-[#858585] hover:text-white cursor-pointer"
+                    aria-label="Clear staged photo"
                   >
                     <X className="w-4 h-4" />
                   </button>
+                </div>
+              )}
+
+              {/* Live Storefront Publish Banner */}
+              {lastPublishedProduct && (
+                <div className="p-3 rounded-2xl bg-emerald-950/40 border border-emerald-500/40 flex items-center justify-between gap-2 text-xs">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-emerald-300 truncate">
+                      Live on Website: {lastPublishedProduct.name}
+                    </p>
+                    <p className="text-[11px] text-emerald-200/75">
+                      {lastPublishedProduct.category} • ₹{Number(lastPublishedProduct.price_inr || 0).toLocaleString('en-IN')}
+                    </p>
+                  </div>
+                  <a
+                    href={`${getStorefrontBaseUrl()}/product/${lastPublishedProduct.slug}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1 shrink-0"
+                  >
+                    View <ExternalLink className="w-3 h-3" />
+                  </a>
                 </div>
               )}
 
@@ -370,7 +424,7 @@ export default function AIAgentDrawer({
                   </div>
                   <p className="text-xs font-semibold text-[#E8DFD3]">{pendingApproval.summary}</p>
                   {pendingApproval.payload?.images?.[0] && (
-                    <img
+                    <SafeImg
                       src={pendingApproval.payload.images[0]}
                       alt="Draft preview"
                       className="w-20 h-24 rounded-xl object-cover border border-white/10"
@@ -414,12 +468,12 @@ export default function AIAgentDrawer({
             <div className="p-4 pb-16 border-t border-white/10 bg-[#141418] space-y-3">
               <div className="flex flex-wrap items-center gap-2 text-[11px]">
                 <label className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-[#681629] flex items-center gap-1.5 cursor-pointer transition-colors">
-                  <ImagePlus className="w-3.5 h-3.5" /> Upload Photo
+                  <ImagePlus className="w-3.5 h-3.5" /> {busy ? 'Uploading...' : 'Upload Photo'}
                   <input
                     type="file"
                     accept="image/*"
                     className="hidden"
-                    onChange={(e) => handlePhotoSelect(e.target.files?.[0])}
+                    onChange={(e) => handlePhotoSelect(e.target.files?.[0], e.target)}
                   />
                 </label>
 
@@ -430,7 +484,7 @@ export default function AIAgentDrawer({
                     accept="image/*"
                     capture="environment"
                     className="hidden"
-                    onChange={(e) => handlePhotoSelect(e.target.files?.[0])}
+                    onChange={(e) => handlePhotoSelect(e.target.files?.[0], e.target)}
                   />
                 </label>
 
