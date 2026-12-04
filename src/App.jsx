@@ -12,6 +12,7 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
+  FileText,
   Image as ImageIcon,
   Layers,
   Lock,
@@ -34,6 +35,7 @@ import {
 } from 'lucide-react';
 import AIAgentDrawer from './components/AIAgentDrawer';
 import AutomationEnginePanel from './components/AutomationEnginePanel';
+import BillingPanel from './components/BillingPanel';
 
 const STOREFRONT_URL =
   import.meta.env.VITE_STOREFRONT_URL ||
@@ -560,6 +562,7 @@ export default function App() {
   const tabs = [
     { id: 'cmd', label: 'AI Command Center', icon: Terminal },
     { id: 'monitor', label: 'Automation Monitor', icon: Activity },
+    { id: 'billing', label: 'Auto Billing & GST', icon: FileText },
     { id: 'ai', label: 'AI Assistant', icon: Bot },
     { id: 'products', label: 'Products (Add/Edit)', icon: ShoppingBag },
     { id: 'analytics', label: 'Analytics', icon: BarChart3 },
@@ -675,6 +678,11 @@ export default function App() {
         {/* AUTOMATION MONITOR TAB */}
         {tab === 'monitor' && (
           <AutomationEnginePanel mode="monitor" apiFetch={apiFetch} notify={notify} formatINR={formatINR} />
+        )}
+
+        {/* AUTO BILLING & GST INVOICES TAB */}
+        {tab === 'billing' && (
+          <BillingPanel apiFetch={apiFetch} notify={notify} formatINR={formatINR} />
         )}
 
         {/* AI ASSISTANT TAB */}
