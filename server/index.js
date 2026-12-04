@@ -94,8 +94,43 @@ app.use((err, _req, res, _next) => {
 });
 
 if (!isLambda) {
-  app.listen(PORT, () => {
-    console.log(`NEXTWEAR API server listening on http://localhost:${PORT}`);
+  let activeServer = null;
+  let retries = 0;
+
+  const startListening = () => {
+    const server = app.listen(PORT, () => {
+      retries = 0;
+      console.log(`NEXTWEAR API server listening on http://localhost:${PORT}`);
+    });
+    server.keepAliveTimeout = 65000;
+    server.headersTimeout = 66000;
+    server.on('error', (err) => {
+      if (err && err.code === 'EADDRINUSE' && retries < 12) {
+        retries += 1;
+        console.warn(`Port ${PORT} busy during restart, retrying (${retries}/12)...`);
+        setTimeout(startListening, 800);
+        return;
+      }
+      console.error('Server listen error:', err);
+      process.exit(1);
+    });
+    activeServer = server;
+  };
+
+  startListening();
+
+  const shutdown = () => {
+    if (activeServer) {
+      activeServer.close(() => process.exit(0));
+      setTimeout(() => process.exit(0), 2000).unref();
+    } else {
+      process.exit(0);
+    }
+  };
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+  process.on('unhandledRejection', (reason) => {
+    console.error('Unhandled Promise Rejection:', reason);
   });
 }
 
