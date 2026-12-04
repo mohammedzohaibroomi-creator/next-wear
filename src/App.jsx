@@ -21,6 +21,7 @@ import {
   Package,
   Pencil,
   Plus,
+  QrCode,
   Send,
   Settings,
   ShieldCheck,
@@ -36,6 +37,7 @@ import {
 import AIAgentDrawer from './components/AIAgentDrawer';
 import AutomationEnginePanel from './components/AutomationEnginePanel';
 import BillingPanel from './components/BillingPanel';
+import { downloadBrandedProductQr } from './lib/productQr';
 
 const STOREFRONT_URL =
   import.meta.env.VITE_STOREFRONT_URL ||
@@ -56,10 +58,13 @@ const CATEGORIES = [
 ];
 
 const ORDER_STATUSES = [
+  'Pending',
+  'Paid',
+  'Rejected',
+  'Shipped',
   'Placed',
   'Confirmed',
   'Tailoring & QC',
-  'Shipped',
   'Out for Delivery',
   'Delivered',
   'Cancelled',
@@ -1189,6 +1194,17 @@ export default function App() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        downloadBrandedProductQr(`${STOREFRONT_URL}/product/${p.slug}`, p.slug, p.name);
+                        notify(`Downloaded QR tag for ${p.name}`);
+                      }}
+                      className="px-3 py-1.5 rounded-full bg-[#FAF3E8] text-[#4A2511] hover:bg-white text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer"
+                      title="Download Product Tag QR"
+                    >
+                      <QrCode className="w-3.5 h-3.5" /> Download QR
+                    </button>
                     <a
                       href={`${STOREFRONT_URL}/product/${p.slug}`}
                       target="_blank"
@@ -1356,55 +1372,116 @@ export default function App() {
               </div>
             )}
 
-            {orders.map((ord) => (
-              <div
-                key={ord.id}
-                className="p-5 rounded-2xl bg-[#151515] border border-white/10 flex flex-wrap items-center justify-between gap-4"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-3">
-                    <span className="font-display text-base font-bold">{ord.order_number}</span>
-                    <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-white/10">
-                      {ord.payment_method} • {ord.payment_status}
-                    </span>
+            {orders.map((ord) => {
+              const isWaitingVerification = ord.order_status === 'Pending';
+              const changeStatus = async (nextStatus) => {
+                const res = await apiFetch(`/api/admin/orders/${ord.id}/status`, {
+                  method: 'PATCH',
+                  body: JSON.stringify({ orderStatus: nextStatus }),
+                });
+                notify(`${ord.order_number} marked ${nextStatus}`);
+                if (res.whatsappNotifyUrl || res.whatsappMessage) {
+                  setWaShipAlert({
+                    url: res.whatsappNotifyUrl,
+                    message: res.whatsappMessage,
+                  });
+                  triggerTopPhoneAlert(
+                    `Order ${ord.order_number} ${nextStatus}`,
+                    `WhatsApp alert ready for ${ord.customer_name}.`
+                  );
+                }
+                loadAll();
+              };
+              return (
+                <div
+                  key={ord.id}
+                  className={`p-5 rounded-2xl border flex flex-wrap items-start justify-between gap-4 ${
+                    isWaitingVerification
+                      ? 'bg-amber-950/20 border-amber-500/60 shadow-[0_0_24px_rgba(245,158,11,0.12)]'
+                      : 'bg-[#151515] border-white/10'
+                  }`}
+                >
+                  <div className="space-y-2 flex-1 min-w-[260px]">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="font-display text-base font-bold">{ord.order_number}</span>
+                      <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-white/10">
+                        {ord.payment_method} • {ord.payment_status}
+                      </span>
+                      {isWaitingVerification && (
+                        <span className="text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 font-bold animate-pulse">
+                          Awaiting Payment Verification
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-[#858585]">
+                      {ord.customer_name} ({ord.customer_phone}) • {ord.shipping_address?.city},{' '}
+                      {ord.shipping_address?.state}
+                    </p>
+                    {(ord.upi_transaction_id || ord.payment_screenshot_url) && (
+                      <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
+                        {ord.upi_transaction_id && (
+                          <span className="px-3 py-1 rounded-lg bg-[#101010] border border-white/10">
+                            UTR: <strong className="font-mono text-[#E8DFD3]">{ord.upi_transaction_id}</strong>
+                          </span>
+                        )}
+                        {ord.payment_screenshot_url && (
+                          <a
+                            href={ord.payment_screenshot_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#101010] border border-[#681629]/50 hover:border-[#681629] text-[#E8DFD3]"
+                          >
+                            <img src={ord.payment_screenshot_url} alt="UPI Proof" className="w-6 h-6 object-cover rounded" />
+                            <span>View Payment Screenshot</span>
+                          </a>
+                        )}
+                      </div>
+                    )}
                   </div>
-                  <p className="text-xs text-[#858585]">
-                    {ord.customer_name} ({ord.customer_phone}) • {ord.shipping_address?.city},{' '}
-                    {ord.shipping_address?.state}
-                  </p>
+                  <div className="flex flex-col sm:items-end gap-2">
+                    <span className="font-display text-lg font-bold">{formatINR(ord.total_inr)}</span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {isWaitingVerification && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => changeStatus('Paid')}
+                            className="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold uppercase tracking-wider cursor-pointer"
+                          >
+                            Mark Paid
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => changeStatus('Rejected')}
+                            className="px-3.5 py-1.5 rounded-full bg-red-900/70 hover:bg-red-700 text-red-100 text-[11px] font-semibold uppercase tracking-wider cursor-pointer"
+                          >
+                            Reject
+                          </button>
+                        </>
+                      )}
+                      {ord.order_status === 'Paid' && (
+                        <button
+                          type="button"
+                          onClick={() => changeStatus('Shipped')}
+                          className="px-3.5 py-1.5 rounded-full bg-[#681629] hover:bg-[#8a2139] text-[#E8DFD3] text-[11px] font-semibold uppercase tracking-wider cursor-pointer"
+                        >
+                          Mark Shipped
+                        </button>
+                      )}
+                      <select
+                        value={ord.order_status}
+                        onChange={(e) => changeStatus(e.target.value)}
+                        className="px-3 py-2 rounded-xl bg-[#101010] border border-[#681629]/60 text-xs"
+                      >
+                        {ORDER_STATUSES.map((st) => (
+                          <option key={st}>{st}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="font-display text-lg font-bold">{formatINR(ord.total_inr)}</span>
-                  <select
-                    value={ord.order_status}
-                    onChange={async (e) => {
-                      const nextStatus = e.target.value;
-                      const res = await apiFetch(`/api/admin/orders/${ord.id}/status`, {
-                        method: 'PATCH',
-                        body: JSON.stringify({ orderStatus: nextStatus }),
-                      });
-                      notify(`${ord.order_number} marked ${nextStatus}`);
-                      if (res.whatsappNotifyUrl || res.whatsappMessage) {
-                        setWaShipAlert({
-                          url: res.whatsappNotifyUrl,
-                          message: res.whatsappMessage,
-                        });
-                        triggerTopPhoneAlert(
-                          `Order ${ord.order_number} ${nextStatus}`,
-                          `WhatsApp shipping alert ready for ${ord.customer_name}.`
-                        );
-                      }
-                      loadAll();
-                    }}
-                    className="px-3 py-2 rounded-xl bg-[#101010] border border-[#681629]/60 text-xs"
-                  >
-                    {ORDER_STATUSES.map((st) => (
-                      <option key={st}>{st}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
