@@ -1,7 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -13,13 +11,12 @@ import {
   Star,
   Truck,
 } from 'lucide-react';
-import NWMonogram3D from '../components/three/NWMonogram3D';
 import ErrorBoundary from '../components/ErrorBoundary';
 import ProductCard from '../components/ProductCard';
 import { apiFetch, formatINR } from '../lib/api';
 import { useStore } from '../context/StoreContext';
 
-gsap.registerPlugin(ScrollTrigger);
+const NWMonogram3D = lazy(() => import('../components/three/NWMonogram3D'));
 
 const CATEGORIES = [
   { name: 'Oversized T-shirts', tag: '320 GSM Boxy', image: '/images/prod-oversized-tee.jpg' },
@@ -41,50 +38,34 @@ export default function HomePage() {
   const [newsletterMsg, setNewsletterMsg] = useState('');
   const pageRef = useRef(null);
 
+  const [showVault3D, setShowVault3D] = useState(false);
+  const vaultRef = useRef(null);
+
   useEffect(() => {
     apiFetch('/api/products')
       .then((data) => setProducts(data.products || []))
       .catch(() => {});
   }, []);
 
+  // Only initialize heavy second 3D WebGL stage when scrolled near it so initial homepage paint is instant
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.from('.hero-stagger', {
-        y: 36,
-        opacity: 0,
-        duration: 1,
-        stagger: 0.12,
-        ease: 'power3.out',
-      });
-
-      gsap.to('.hero-bg-parallax', {
-        yPercent: 14,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.hero-section',
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
-        },
-      });
-
-      gsap.utils.toArray('.reveal-section').forEach((section) => {
-        gsap.from(section, {
-          y: 42,
-          opacity: 0,
-          duration: 0.85,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top 84%',
-            once: true,
-          },
-        });
-      });
-    }, pageRef);
-
-    return () => ctx.revert();
-  }, [products.length]);
+    const el = vaultRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setShowVault3D(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setShowVault3D(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '250px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const heroBanner =
     config.banners?.find((b) => b.position === 'hero') || {
@@ -223,7 +204,15 @@ export default function HomePage() {
           <div className="lg:col-span-5 flex flex-col items-center">
             <div className="w-full h-[320px] sm:h-[420px] lg:h-[480px] relative">
               <ErrorBoundary>
-                <NWMonogram3D className="w-full h-full" />
+                <Suspense
+                  fallback={
+                    <div className="w-full h-full flex items-center justify-center text-xs uppercase tracking-widest text-[#858585]">
+                      Loading 3D Monogram...
+                    </div>
+                  }
+                >
+                  <NWMonogram3D className="w-full h-full" />
+                </Suspense>
               </ErrorBoundary>
               <div className="absolute bottom-2 inset-x-0 text-center pointer-events-none">
                 <span className="text-[10px] uppercase tracking-[0.3em] text-[#858585] bg-[#101010]/70 px-3 py-1 rounded-full border border-white/10">
@@ -293,16 +282,33 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="lg:col-span-7 relative rounded-3xl bg-gradient-to-b from-[#171717] to-[#101010] border border-[#E8DFD3]/10 overflow-hidden shadow-2xl">
+          <div
+            ref={vaultRef}
+            className="lg:col-span-7 relative rounded-3xl bg-gradient-to-b from-[#171717] to-[#101010] border border-[#E8DFD3]/10 overflow-hidden shadow-2xl"
+          >
             <div className="absolute top-4 left-5 z-10 text-[10px] uppercase tracking-[0.28em] text-[#858585] pointer-events-none">
               Drag to Orbit • WebGL Real-Time Stage
             </div>
             <ErrorBoundary>
-              <NWMonogram3D
-                orbit={true}
-                interactive={false}
-                className="w-full h-[420px] sm:h-[500px]"
-              />
+              {showVault3D ? (
+                <Suspense
+                  fallback={
+                    <div className="w-full h-[420px] sm:h-[500px] flex items-center justify-center text-xs uppercase tracking-widest text-[#858585]">
+                      Preparing 3D Stage...
+                    </div>
+                  }
+                >
+                  <NWMonogram3D
+                    orbit={true}
+                    interactive={false}
+                    className="w-full h-[420px] sm:h-[500px]"
+                  />
+                </Suspense>
+              ) : (
+                <div className="w-full h-[420px] sm:h-[500px] flex items-center justify-center text-xs uppercase tracking-widest text-[#858585]">
+                  3D Orbit Stage
+                </div>
+              )}
             </ErrorBoundary>
           </div>
         </div>

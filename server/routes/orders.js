@@ -187,7 +187,7 @@ router.post('/', optionalAuth, (req, res) => {
     return res.status(400).json({ error: 'Customer name, phone, and shipping address are required.' });
   }
   if (!['UPI', 'COD'].includes(paymentMethod)) {
-    return res.status(400).json({ error: 'Unsupported payment method. Use UPI QR or COD.' });
+    return res.status(400).json({ error: 'Unsupported payment method. Choose UPI QR or COD.' });
   }
   if (paymentMethod === 'COD' && getSetting('cod_enabled', 'true') !== 'true') {
     return res.status(400).json({ error: 'Cash on Delivery is currently disabled.' });
@@ -209,15 +209,17 @@ router.post('/', optionalAuth, (req, res) => {
 
   const paymentStatus = paymentMethod === 'COD' ? 'cod_pending' : 'pending';
   const initialStatus = paymentMethod === 'COD' ? 'Placed' : 'Pending';
+  const statusNote =
+    paymentMethod === 'COD'
+      ? 'Cash on Delivery (COD) order placed.'
+      : `UPI QR generated for ₹${totals.total.toLocaleString('en-IN')} (${upiId}). Awaiting customer payment proof.`;
+
   const timestampIst = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST';
   const initialEvents = [
     {
       status: initialStatus,
       time: timestampIst,
-      note:
-        paymentMethod === 'COD'
-          ? 'Cash on Delivery (COD) order placed.'
-          : `UPI QR generated for ₹${totals.total.toLocaleString('en-IN')} (${upiId}). Awaiting customer payment proof.`,
+      note: statusNote,
     },
   ];
   const resolvedEmail = String(customerEmail || '').trim().toLowerCase() || `guest-${orderNumber.toLowerCase()}@nextway.in`;
