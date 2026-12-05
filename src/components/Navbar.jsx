@@ -6,6 +6,11 @@ import { useCart } from '../context/CartContext';
 import { useStore } from '../context/StoreContext';
 import { NWMonogramSVG } from './three/NWMonogram3D';
 
+const ADMIN_PORTAL_URL =
+  typeof window !== 'undefined' && window.location.hostname.endsWith('netlify.app')
+    ? 'https://nextwear-admin.netlify.app'
+    : 'http://localhost:5001';
+
 const CATEGORY_STRIP = [
   { label: 'All Luxury', to: '/shop', cat: null },
   { label: "Men's Clothing", to: '/shop?category=Men%27s%20Clothing', cat: "Men's Clothing" },
@@ -148,6 +153,16 @@ export default function Navbar() {
             )}
           </button>
 
+          <a
+            href={ADMIN_PORTAL_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#681629]/25 hover:bg-[#681629] border border-[#681629]/60 text-[10px] uppercase tracking-[0.18em] font-semibold text-[#E8DFD3] transition-colors whitespace-nowrap shrink-0"
+          >
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span>Admin Login</span>
+          </a>
+
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
@@ -202,6 +217,15 @@ export default function Navbar() {
             <Link to="/track-order" onClick={() => setMobileOpen(false)} className="hover:text-[#E8DFD3]">
               Track Order
             </Link>
+            <a
+              href={ADMIN_PORTAL_URL}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => setMobileOpen(false)}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#681629]/30 border border-[#681629]/60 text-[#E8DFD3] text-[11px] uppercase tracking-wider font-semibold"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" /> Admin Login
+            </a>
           </div>
         </div>
       )}
