@@ -13,7 +13,7 @@ import {
   syncAllOrderInvoices,
   UPLOADS_DIR,
 } from '../db.js';
-import { requireAdmin, requireAuth } from '../middleware/auth.js';
+import { requireAdmin, requireAuth, signToken } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -675,23 +675,55 @@ router.post('/live-chats/:sessionId/reply', (req, res) => {
   res.json({ ok: true, chat: { ...updated, messages: JSON.parse(updated.messages_json || '[]') } });
 });
 
-// Update Admin Login Credentials
+// Update Admin Login Credentials (Username, Email & Password)
 router.patch('/credentials', (req, res) => {
-  const { email, password } = req.body || {};
-  if (!email || !password || String(password).length < 6) {
-    return res.status(400).json({ error: 'Valid email and password (min 6 chars) are required.' });
+  const { name, email, password } = req.body || {};
+  const cleanName = typeof name === 'string' ? name.trim() : '';
+  const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+  const cleanPassword = typeof password === 'string' ? password : '';
+
+  if (!cleanName && !cleanEmail && !cleanPassword) {
+    return res.status(400).json({ error: 'Provide a new username, email, or password to update.' });
   }
-  const normalized = String(email).trim().toLowerCase();
-  const hash = bcrypt.hashSync(String(password), 10);
-  db.prepare('UPDATE users SET email = ?, password_hash = ? WHERE id = ?').run(
-    normalized,
-    hash,
+  if (cleanPassword && cleanPassword.length < 6) {
+    return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+  }
+
+  const current = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
+  if (!current) {
+    return res.status(404).json({ error: 'Admin user not found.' });
+  }
+
+  if (cleanEmail && cleanEmail !== current.email.toLowerCase()) {
+    const clash = db
+      .prepare('SELECT id FROM users WHERE LOWER(email) = LOWER(?) AND id != ?')
+      .get(cleanEmail, req.user.id);
+    if (clash) {
+      return res.status(409).json({ error: 'Another account already uses this email.' });
+    }
+  }
+
+  const nextName = cleanName || current.name;
+  const nextEmail = cleanEmail || current.email;
+  const nextHash = cleanPassword ? bcrypt.hashSync(cleanPassword, 10) : current.password_hash;
+
+  db.prepare('UPDATE users SET name = ?, email = ?, password_hash = ? WHERE id = ?').run(
+    nextName,
+    nextEmail,
+    nextHash,
     req.user.id
   );
   const updated = db
     .prepare('SELECT id, name, email, phone, role FROM users WHERE id = ?')
     .get(req.user.id);
-  res.json({ user: updated });
+  const token = signToken(updated);
+  res.cookie('nw_token', token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  });
+  res.json({ user: updated, token });
 });
 
 function inferCategoryAndMedia(text = '', fallbackCat = 'Oversized T-shirts') {

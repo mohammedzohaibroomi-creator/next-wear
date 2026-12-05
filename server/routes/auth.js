@@ -46,13 +46,15 @@ router.post('/register', (req, res) => {
 router.post('/login', (req, res) => {
   const { email, password } = req.body || {};
   if (!email || !password) {
-    return res.status(400).json({ error: 'Email and password are required.' });
+    return res.status(400).json({ error: 'Username/email and password are required.' });
   }
 
-  const normalizedEmail = String(email).trim().toLowerCase();
-  const row = db.prepare('SELECT * FROM users WHERE email = ?').get(normalizedEmail);
+  const identifier = String(email).trim();
+  const row =
+    db.prepare('SELECT * FROM users WHERE LOWER(email) = LOWER(?)').get(identifier) ||
+    db.prepare("SELECT * FROM users WHERE LOWER(name) = LOWER(?) AND role = 'admin'").get(identifier);
   if (!row || !bcrypt.compareSync(String(password), row.password_hash)) {
-    return res.status(401).json({ error: 'Invalid email or password.' });
+    return res.status(401).json({ error: 'Invalid username/email or password.' });
   }
 
   const user = {
