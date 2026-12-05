@@ -48,6 +48,15 @@ const STOREFRONT_URL =
 const TOKEN_KEY = 'nw_admin_portal_token';
 
 const CATEGORIES = [
+  "Men's Clothing",
+  "Women's Clothing",
+  'Shoes',
+  'Sneakers',
+  'Watches',
+  'Jewellery',
+  'Sunglasses',
+  'Car Collection',
+  'Accessories',
   'Oversized T-shirts',
   'Premium T-shirts',
   'Hoodies',
@@ -55,7 +64,6 @@ const CATEGORIES = [
   'Jeans',
   'Trousers',
   'Jackets',
-  'Accessories',
 ];
 
 const ORDER_STATUSES = [
