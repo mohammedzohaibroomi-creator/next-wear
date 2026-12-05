@@ -48,6 +48,15 @@ const STOREFRONT_URL =
 const TOKEN_KEY = 'nw_admin_portal_token';
 
 const CATEGORIES = [
+  "Men's Clothing",
+  "Women's Clothing",
+  'Shoes',
+  'Sneakers',
+  'Watches',
+  'Jewellery',
+  'Sunglasses',
+  'Car Collection',
+  'Accessories',
   'Oversized T-shirts',
   'Premium T-shirts',
   'Hoodies',
@@ -55,7 +64,6 @@ const CATEGORIES = [
   'Jeans',
   'Trousers',
   'Jackets',
-  'Accessories',
 ];
 
 const ORDER_STATUSES = [
@@ -1849,6 +1857,23 @@ export default function App() {
                   placeholder="Subtitle"
                   className="w-full px-4 py-2.5 rounded-xl bg-[#101010] border border-white/10 text-xs"
                 />
+                <div className="grid grid-cols-2 gap-2">
+                  <select
+                    value={newBanner.position}
+                    onChange={(e) => setNewBanner({ ...newBanner, position: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#101010] border border-white/10 text-xs"
+                  >
+                    <option value="hero">Hero Banner</option>
+                    <option value="editorial">Editorial Banner</option>
+                    <option value="promo">Exclusive Offer Banner</option>
+                  </select>
+                  <input
+                    value={newBanner.cta_link}
+                    onChange={(e) => setNewBanner({ ...newBanner, cta_link: e.target.value })}
+                    placeholder="Link (e.g. /shop)"
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#101010] border border-white/10 text-xs"
+                  />
+                </div>
                 <label className="flex items-center justify-between p-3 rounded-xl bg-[#101010] border border-dashed border-white/20 text-xs cursor-pointer">
                   <span className="flex items-center gap-2">
                     <Upload className="w-4 h-4 text-[#8a2139]" /> Upload Banner Image
