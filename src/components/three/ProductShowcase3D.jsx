@@ -30,15 +30,8 @@ function ProceduralClothGarment({ imageUrl, accentHex = '#681629', category = 'O
   }, [texture]);
 
   const isBottoms = category === 'Jeans' || category === 'Trousers';
-  const isAccessory =
-    category === 'Accessories' ||
-    category === 'Watches' ||
-    category === 'Jewellery' ||
-    category === 'Sunglasses' ||
-    category === 'Shoes' ||
-    category === 'Sneakers' ||
-    category === 'Car Collection';
-  const isHoodieOrJacket = category === 'Hoodies' || category === 'Jackets' || category === "Men's Clothing" || category === "Women's Clothing";
+  const isAccessory = category === 'Accessories';
+  const isHoodieOrJacket = category === 'Hoodies' || category === 'Jackets';
 
   // Sculpted 3D Garment Torso Geometry with natural chest/waist drape
   const { torsoGeo, basePositions } = useMemo(() => {
@@ -102,15 +95,19 @@ function ProceduralClothGarment({ imageUrl, accentHex = '#681629', category = 'O
             </mesh>
           </group>
         ) : isAccessory ? (
-          /* 3D Sculpted Luxury Medallion / Display Plaque */
+          /* 3D Crossbody Tactical Bag */
           <group>
             <mesh castShadow>
-              <boxGeometry args={[1.9, 2.25, 0.24]} />
-              <meshStandardMaterial map={texture} roughness={0.32} metalness={0.22} />
+              <boxGeometry args={[1.65, 1.15, 0.48]} />
+              <meshStandardMaterial map={texture} roughness={0.42} metalness={0.25} />
             </mesh>
-            <mesh position={[0, 0, -0.02]}>
-              <boxGeometry args={[2.0, 2.35, 0.16]} />
-              <meshStandardMaterial color="#e5e5e5" metalness={0.85} roughness={0.2} />
+            <mesh position={[0, 0.15, 0.25]}>
+              <boxGeometry args={[0.42, 0.22, 0.08]} />
+              <meshStandardMaterial color="#E8DFD3" metalness={0.92} roughness={0.18} />
+            </mesh>
+            <mesh position={[0, 0.55, 0]} rotation={[0, 0, Math.PI / 2]}>
+              <torusGeometry args={[0.92, 0.04, 12, 64, Math.PI]} />
+              <meshStandardMaterial color={accentHex} roughness={0.5} />
             </mesh>
           </group>
         ) : (
@@ -162,15 +159,15 @@ function ProceduralClothGarment({ imageUrl, accentHex = '#681629', category = 'O
       <mesh position={[0, -1.78, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[1.45, 1.54, 64]} />
         <meshStandardMaterial
-          color="#ffffff"
-          emissive="#ffffff"
-          emissiveIntensity={0.45}
+          color="#681629"
+          emissive="#681629"
+          emissiveIntensity={0.7}
           side={THREE.DoubleSide}
         />
       </mesh>
       <mesh position={[0, -1.8, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[1.82, 1.85, 64]} />
-        <meshStandardMaterial color="#737373" side={THREE.DoubleSide} />
+        <meshStandardMaterial color="#858585" side={THREE.DoubleSide} />
       </mesh>
     </group>
   );
@@ -179,21 +176,21 @@ function ProceduralClothGarment({ imageUrl, accentHex = '#681629', category = 'O
 export default function ProductShowcase3D({
   imageUrl,
   model3dUrl = null,
-  garmentCategory = "Men's Clothing",
-  accentHex = '#ffffff',
+  garmentCategory = 'Oversized T-shirts',
+  accentHex = '#681629',
   className = 'w-full h-[460px]',
 }) {
   return (
-    <div className={className} aria-label="360-degree 3D Product Viewer">
+    <div className={className} aria-label="360-degree 3D Garment Viewer">
       <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0.25, 4.9], fov: 40 }} gl={{ alpha: true, antialias: true }}>
-        <ambientLight intensity={0.85} />
-        <spotLight position={[4, 5, 5]} intensity={2.8} color="#ffffff" />
-        <pointLight position={[-4, -2, 3]} intensity={2.2} color="#d4d4d4" />
-        <pointLight position={[0, 3, -4]} intensity={1.8} color="#a3a3a3" />
+        <ambientLight intensity={0.7} />
+        <spotLight position={[4, 5, 5]} intensity={2.6} color="#E8DFD3" />
+        <pointLight position={[-4, -2, 3]} intensity={2.8} color="#681629" />
+        <pointLight position={[0, 3, -4]} intensity={1.8} color="#858585" />
         <Suspense fallback={null}>
           <Environment resolution={128}>
-            <Lightformer form="rect" intensity={2.2} color="#ffffff" scale={[6, 2, 1]} position={[0, 4, 2]} />
-            <Lightformer form="rect" intensity={1.8} color="#a3a3a3" scale={[4, 4, 1]} position={[-4, 0, 2]} />
+            <Lightformer form="rect" intensity={2} color="#E8DFD3" scale={[6, 2, 1]} position={[0, 4, 2]} />
+            <Lightformer form="rect" intensity={2.4} color="#681629" scale={[4, 4, 1]} position={[-4, 0, 2]} />
           </Environment>
           {model3dUrl ? (
             <UploadedGLBModel url={model3dUrl} />

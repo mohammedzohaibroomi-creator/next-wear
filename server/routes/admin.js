@@ -694,56 +694,8 @@ router.patch('/credentials', (req, res) => {
   res.json({ user: updated });
 });
 
-function inferCategoryAndMedia(text = '', fallbackCat = "Men's Clothing") {
+function inferCategoryAndMedia(text = '', fallbackCat = 'Oversized T-shirts') {
   const lower = text.toLowerCase();
-  if (lower.includes('sneaker') || lower.includes('trainer') || lower.includes('runner')) {
-    return {
-      category: 'Sneakers',
-      image: '/images/cat-sneakers.svg',
-      fabric: 'Full-Grain Calfskin & Vibram Sculpted Sole',
-      sizes: ['UK 7', 'UK 8', 'UK 9', 'UK 10', 'UK 11'],
-    };
-  }
-  if (lower.includes('shoe') || lower.includes('derby') || lower.includes('loafer') || lower.includes('boot')) {
-    return {
-      category: 'Shoes',
-      image: '/images/cat-shoes.svg',
-      fabric: 'Hand-Burnished Italian Calf Leather • Goodyear Welt',
-      sizes: ['UK 7', 'UK 8', 'UK 9', 'UK 10', 'UK 11'],
-    };
-  }
-  if (lower.includes('watch') || lower.includes('chronograph') || lower.includes('timepiece')) {
-    return {
-      category: 'Watches',
-      image: '/images/cat-watches.svg',
-      fabric: 'Grade-5 Brushed Titanium • Sapphire Crystal • Automatic',
-      sizes: ['40MM', '42MM'],
-    };
-  }
-  if (lower.includes('jewel') || lower.includes('ring') || lower.includes('necklace') || lower.includes('chain') || lower.includes('bracelet')) {
-    return {
-      category: 'Jewellery',
-      image: '/images/cat-jewellery.svg',
-      fabric: '925 Sterling Silver • Rhodium & Obsidian Finish',
-      sizes: ['ONE SIZE'],
-    };
-  }
-  if (lower.includes('sunglass') || lower.includes('eyewear') || lower.includes('shades') || lower.includes('frame')) {
-    return {
-      category: 'Sunglasses',
-      image: '/images/cat-sunglasses.svg',
-      fabric: 'Japanese Mazzucchelli Acetate • UV400 Polarized Lens',
-      sizes: ['ONE SIZE'],
-    };
-  }
-  if (lower.includes('car') || lower.includes('motorsport') || lower.includes('racing') || lower.includes('driving') || lower.includes('supercar')) {
-    return {
-      category: 'Car Collection',
-      image: '/images/cat-car-collection.svg',
-      fabric: 'Carbon-Weave Motorsport Capsule • Kevlar Stitch',
-      sizes: ['S', 'M', 'L', 'XL'],
-    };
-  }
   if (lower.includes('hoodie')) {
     return {
       category: 'Hoodies',
@@ -798,22 +750,6 @@ function inferCategoryAndMedia(text = '', fallbackCat = "Men's Clothing") {
       image: '/images/prod-accessory.svg',
       fabric: '1000D Ballistic Cordura • Anodized Alloy Hardware',
       sizes: ['ONE SIZE'],
-    };
-  }
-  if (lower.includes("women's clothing") || lower.includes('womenswear') || lower.includes('trench') || lower.includes('dress')) {
-    return {
-      category: "Women's Clothing",
-      image: '/images/editorial-female.jpg',
-      fabric: '280 GSM • Double-Mercerized Wool-Silk Blend',
-      sizes: ['XS', 'S', 'M', 'L'],
-    };
-  }
-  if (lower.includes("men's clothing") || lower.includes('menswear') || lower.includes('coat') || lower.includes('blazer')) {
-    return {
-      category: "Men's Clothing",
-      image: '/images/editorial-male.jpg',
-      fabric: '340 GSM • Architectural Wool-Gabardine Tailoring',
-      sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     };
   }
   return {
@@ -931,7 +867,7 @@ router.post('/ai-agent', async (req, res) => {
         ].join('\n'),
         config: {
           systemInstruction:
-            'You are the 24/7 NEXTWEAR Luxury Fashion & Lifestyle Store AI Agent. Choose the best single action for the store owner command. For create_product (when owner wants to add, list, create, post, publish, or sell a product, especially with a staged uploaded photo), generate an accurate luxury product name (clean, without command verbs), selling price in INR (integer), stock (default 25 if unspecified), category (one of: Men\'s Clothing, Women\'s Clothing, Shoes, Sneakers, Watches, Jewellery, Sunglasses, Car Collection, Accessories, Oversized T-shirts, Premium T-shirts, Hoodies, Shirts, Jeans, Trousers, Jackets), gender (Men, Women, Unisex), concise 2-sentence luxury description, and fabric_spec. For insight/questions, give concrete numbers from the provided store data. Be crisp, helpful, and accurate.',
+            'You are the 24/7 NEXTWEAR Luxury Streetwear Store AI Agent. Choose the best single action for the store owner command. For create_product (when owner wants to add, list, create, post, publish, or sell a product, especially with a staged uploaded photo), generate an accurate luxury product name (clean, without command verbs), selling price in INR (integer), stock (default 25 if unspecified), category (one of: Oversized T-shirts, Premium T-shirts, Hoodies, Shirts, Jeans, Trousers, Jackets, Accessories), gender (Men, Women, Unisex), concise 2-sentence luxury description, and fabric_spec. For insight/questions, give concrete numbers from the provided store data. Be crisp, helpful, and accurate.',
           responseMimeType: 'application/json',
           responseSchema: {
             type: Type.OBJECT,
