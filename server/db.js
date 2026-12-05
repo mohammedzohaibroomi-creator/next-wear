@@ -747,6 +747,8 @@ function seedInitialData() {
   }
 
   // Seed sample orders for analytics & demo tracking
+  seedLuxuryDepartmentProducts();
+
   const orderCount = db.prepare('SELECT COUNT(*) AS count FROM orders').get().count;
   if (orderCount === 0) {
     const insertOrder = db.prepare(`
@@ -883,6 +885,210 @@ function seedInitialData() {
       ]),
       '2026-12-03 09:05:00'
     );
+  }
+}
+
+function seedLuxuryDepartmentProducts() {
+  const newCategoryProducts = [
+    {
+      slug: 'nw-17-monolith-leather-derby',
+      name: 'NW-17 Monolith Leather Derby',
+      subtitle: 'Hand-Burnished Calfskin • Goodyear Welt',
+      description:
+        'Sculpted matte-black Italian calfskin derby shoes featuring a brutalist stacked sole, waxed cotton laces, and cushioned lambskin lining.',
+      category: 'Shoes',
+      gender: 'Men',
+      price_inr: 12990,
+      compare_at_inr: 15990,
+      stock: 18,
+      sizes: ['UK 7', 'UK 8', 'UK 9', 'UK 10', 'UK 11'],
+      colors: [{ name: 'Obsidian Black', hex: '#101010' }],
+      images: ['/images/cat-shoes.svg', '/images/editorial-male.jpg'],
+      fabric_spec: 'Full-Grain Italian Calfskin • Vibram Commando Sole',
+      is_featured: 1,
+      is_new_arrival: 1,
+      is_best_seller: 1,
+      is_trending: 1,
+    },
+    {
+      slug: 'nw-18-phantom-runner-v2',
+      name: 'NW-18 Phantom Runner V2',
+      subtitle: 'Architectural Luxury Sneaker',
+      description:
+        'High-fashion monochrome luxury sneakers engineered with ballistic mesh panels, full-grain leather overlays, and a custom sculpted ivory-white Vibram sole.',
+      category: 'Sneakers',
+      gender: 'Unisex',
+      price_inr: 14490,
+      compare_at_inr: 17990,
+      stock: 26,
+      sizes: ['UK 6', 'UK 7', 'UK 8', 'UK 9', 'UK 10', 'UK 11'],
+      colors: [
+        { name: 'Midnight Black', hex: '#101010' },
+        { name: 'Champagne Ivory', hex: '#E8DFD3' },
+      ],
+      images: ['/images/cat-sneakers.svg', '/images/hero-campaign.jpg'],
+      fabric_spec: 'Technical Knit & Calfskin • Sculpted Dual-Density Sole',
+      is_featured: 1,
+      is_new_arrival: 1,
+      is_best_seller: 1,
+      is_trending: 1,
+    },
+    {
+      slug: 'nw-19-obsidian-chronograph-watch',
+      name: 'NW-19 Obsidian Chronograph',
+      subtitle: 'Grade-5 Titanium • Sapphire Crystal',
+      description:
+        'Minimalist luxury timepiece housed in a 40mm brushed titanium case with matte-black sunray dial, twin subdials, and FKM vulcanized rubber strap.',
+      category: 'Watches',
+      gender: 'Unisex',
+      price_inr: 24990,
+      compare_at_inr: 29990,
+      stock: 12,
+      sizes: ['40MM', '42MM'],
+      colors: [{ name: 'Brushed Titanium', hex: '#262626' }],
+      images: ['/images/cat-watches.svg'],
+      fabric_spec: 'Grade-5 Titanium • Anti-Reflective Sapphire • 10ATM',
+      is_featured: 1,
+      is_new_arrival: 1,
+      is_best_seller: 1,
+      is_trending: 1,
+    },
+    {
+      slug: 'nw-20-sterling-curb-signet-set',
+      name: 'NW-20 Sterling Curb & Signet Set',
+      subtitle: '925 Sterling Silver • Atelier Hallmarked',
+      description:
+        'Architectural heavy curb link chain paired with an engraved obsidian-inlay signet ring, hand-finished in solid 925 sterling silver.',
+      category: 'Jewellery',
+      gender: 'Unisex',
+      price_inr: 7990,
+      compare_at_inr: 9990,
+      stock: 22,
+      sizes: ['ONE SIZE'],
+      colors: [{ name: 'Sterling Silver', hex: '#D4D4D4' }],
+      images: ['/images/cat-jewellery.svg'],
+      fabric_spec: '925 Sterling Silver • Rhodium Anti-Tarnish Coat',
+      is_featured: 1,
+      is_new_arrival: 1,
+      is_best_seller: 0,
+      is_trending: 1,
+    },
+    {
+      slug: 'nw-21-acetate-horizon-sunglasses',
+      name: 'NW-21 Horizon Acetate Shades',
+      subtitle: 'Japanese Mazzucchelli Acetate • UV400',
+      description:
+        'Bold rectangular architectural frames sculpted from 8mm Japanese black acetate with five-barrel silver hinges and polarized obsidian lenses.',
+      category: 'Sunglasses',
+      gender: 'Unisex',
+      price_inr: 6490,
+      compare_at_inr: 7990,
+      stock: 30,
+      sizes: ['ONE SIZE'],
+      colors: [{ name: 'Obsidian Frame', hex: '#101010' }],
+      images: ['/images/cat-sunglasses.svg'],
+      fabric_spec: '8mm Japanese Acetate • Polarized UV400 Nylon Lens',
+      is_featured: 1,
+      is_new_arrival: 1,
+      is_best_seller: 1,
+      is_trending: 1,
+    },
+    {
+      slug: 'nw-22-apex-motorsport-capsule',
+      name: 'NW-22 Apex Motorsport Capsule',
+      subtitle: 'Car Collection • Carbon-Weave Driving Edition',
+      description:
+        'Limited-edition automotive lifestyle capsule combining a matte-black carbon-weave pit jacket and perforated lambskin driving gloves.',
+      category: 'Car Collection',
+      gender: 'Unisex',
+      price_inr: 19990,
+      compare_at_inr: 24990,
+      stock: 10,
+      sizes: ['S', 'M', 'L', 'XL'],
+      colors: [{ name: 'Carbon Black', hex: '#101010' }],
+      images: ['/images/cat-car-collection.svg', '/images/prod-jacket.jpg'],
+      fabric_spec: 'Aramid Carbon Weave • Perforated Lambskin Trim',
+      is_featured: 1,
+      is_new_arrival: 1,
+      is_best_seller: 1,
+      is_trending: 1,
+    },
+    {
+      slug: 'nw-23-noir-atelier-overcoat',
+      name: 'NW-23 Noir Double-Breasted Coat',
+      subtitle: "Men's Clothing • Italian Wool-Cashmere",
+      description:
+        'Floor-sweeping architectural overcoat tailored from brushed wool-cashmere in deep jet black with horn buttons and satin cupro lining.',
+      category: "Men's Clothing",
+      gender: 'Men',
+      price_inr: 16990,
+      compare_at_inr: 20990,
+      stock: 14,
+      sizes: ['S', 'M', 'L', 'XL'],
+      colors: [{ name: 'Midnight Black', hex: '#101010' }],
+      images: ['/images/editorial-male.jpg', '/images/prod-jacket.jpg'],
+      fabric_spec: '480 GSM • 90% Virgin Wool, 10% Cashmere',
+      is_featured: 1,
+      is_new_arrival: 1,
+      is_best_seller: 1,
+      is_trending: 0,
+    },
+    {
+      slug: 'nw-24-sculpted-silk-trench',
+      name: 'NW-24 Sculpted Luxury Trench',
+      subtitle: "Women's Clothing • Fluid Silk-Gabardine",
+      description:
+        'Sharp shoulder-padded luxury trench coat in champagne ivory gabardine with belted waist hardware and storm-flap tailoring.',
+      category: "Women's Clothing",
+      gender: 'Women',
+      price_inr: 15490,
+      compare_at_inr: 18990,
+      stock: 16,
+      sizes: ['XS', 'S', 'M', 'L'],
+      colors: [
+        { name: 'Champagne Ivory', hex: '#E8DFD3' },
+        { name: 'Midnight Black', hex: '#101010' },
+      ],
+      images: ['/images/editorial-female.jpg', '/images/prod-premium-tee.jpg'],
+      fabric_spec: '310 GSM • Water-Repellent Silk-Cotton Gabardine',
+      is_featured: 1,
+      is_new_arrival: 1,
+      is_best_seller: 1,
+      is_trending: 1,
+    },
+  ];
+
+  const existsStmt = db.prepare('SELECT id FROM products WHERE slug = ?');
+  const insertProduct = db.prepare(`
+    INSERT INTO products (
+      slug, name, subtitle, description, category, gender, price_inr, compare_at_inr,
+      stock, sizes_json, colors_json, images_json, fabric_spec,
+      is_featured, is_new_arrival, is_best_seller, is_trending
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  for (const p of newCategoryProducts) {
+    if (!existsStmt.get(p.slug)) {
+      insertProduct.run(
+        p.slug,
+        p.name,
+        p.subtitle,
+        p.description,
+        p.category,
+        p.gender,
+        p.price_inr,
+        p.compare_at_inr,
+        p.stock,
+        JSON.stringify(p.sizes),
+        JSON.stringify(p.colors),
+        JSON.stringify(p.images),
+        p.fabric_spec,
+        p.is_featured,
+        p.is_new_arrival,
+        p.is_best_seller,
+        p.is_trending
+      );
+    }
   }
 }
 

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <radialGradient id="spot" cx="50%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#2e2e2e"/>
+      <stop offset="55%" stop-color="#101010"/>
+      <stop offset="100%" stop-color="#050505"/>
+    </radialGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#404040"/>
+      <stop offset="45%" stop-color="#090909"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#spot)"/>
+  <ellipse cx="400" cy="610" rx="270" ry="26" fill="#000000" opacity="0.85"/>
+  <!-- Left & Right Temples -->
+  <path d="M135 455 L205 395 L235 415 L155 480 Z" fill="#171717" stroke="#ffffff" stroke-opacity="0.35"/>
+  <path d="M665 455 L595 395 L565 415 L645 480 Z" fill="#171717" stroke="#ffffff" stroke-opacity="0.35"/>
+  <!-- Architectural Acetate Frame -->
+  <rect x="130" y="445" width="235" height="125" rx="22" fill="#0d0d0d" stroke="#ffffff" stroke-opacity="0.7" stroke-width="5"/>
+  <rect x="435" y="445" width="235" height="125" rx="22" fill="#0d0d0d" stroke="#ffffff" stroke-opacity="0.7" stroke-width="5"/>
+  <!-- Bridge -->
+  <path d="M365 478 Q400 458 435 478 L435 504 Q400 488 365 504 Z" fill="#141414" stroke="#ffffff" stroke-opacity="0.6" stroke-width="3"/>
+  <!-- Lenses + Specular Reflection -->
+  <rect x="148" y="463" width="199" height="89" rx="14" fill="url(#lens)"/>
+  <rect x="453" y="463" width="199" height="89" rx="14" fill="url(#lens)"/>
+  <path d="M168 475 L220 475 L180 540 L158 540 Z" fill="#ffffff" opacity="0.14"/>
+  <path d="M473 475 L525 475 L485 540 L463 540 Z" fill="#ffffff" opacity="0.14"/>
+  <!-- Silver Hinges -->
+  <rect x="140" y="476" width="14" height="6" rx="2" fill="#ffffff"/>
+  <rect x="646" y="476" width="14" height="6" rx="2" fill="#ffffff"/>
+</svg>

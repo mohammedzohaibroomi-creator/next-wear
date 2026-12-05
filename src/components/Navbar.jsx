@@ -7,15 +7,19 @@ import { useStore } from '../context/StoreContext';
 import { NWMonogramSVG } from './three/NWMonogram3D';
 
 const CATEGORY_STRIP = [
-  { label: 'All Apparel', to: '/shop', cat: null },
-  { label: 'Oversized T-shirts', to: '/shop?category=Oversized%20T-shirts', cat: 'Oversized T-shirts' },
-  { label: 'Premium T-shirts', to: '/shop?category=Premium%20T-shirts', cat: 'Premium T-shirts' },
-  { label: 'Hoodies', to: '/shop?category=Hoodies', cat: 'Hoodies' },
-  { label: 'Shirts', to: '/shop?category=Shirts', cat: 'Shirts' },
-  { label: 'Jeans', to: '/shop?category=Jeans', cat: 'Jeans' },
-  { label: 'Trousers', to: '/shop?category=Trousers', cat: 'Trousers' },
-  { label: 'Jackets', to: '/shop?category=Jackets', cat: 'Jackets' },
+  { label: 'All Luxury', to: '/shop', cat: null },
+  { label: "Men's Clothing", to: '/shop?category=Men%27s%20Clothing', cat: "Men's Clothing" },
+  { label: "Women's Clothing", to: '/shop?category=Women%27s%20Clothing', cat: "Women's Clothing" },
+  { label: 'Shoes', to: '/shop?category=Shoes', cat: 'Shoes' },
+  { label: 'Sneakers', to: '/shop?category=Sneakers', cat: 'Sneakers' },
+  { label: 'Watches', to: '/shop?category=Watches', cat: 'Watches' },
+  { label: 'Jewellery', to: '/shop?category=Jewellery', cat: 'Jewellery' },
+  { label: 'Sunglasses', to: '/shop?category=Sunglasses', cat: 'Sunglasses' },
+  { label: 'Car Collection', to: '/shop?category=Car%20Collection', cat: 'Car Collection' },
   { label: 'Accessories', to: '/shop?category=Accessories', cat: 'Accessories' },
+  { label: 'Oversized T-shirts', to: '/shop?category=Oversized%20T-shirts', cat: 'Oversized T-shirts' },
+  { label: 'Hoodies', to: '/shop?category=Hoodies', cat: 'Hoodies' },
+  { label: 'Jackets', to: '/shop?category=Jackets', cat: 'Jackets' },
 ];
 
 export default function Navbar() {

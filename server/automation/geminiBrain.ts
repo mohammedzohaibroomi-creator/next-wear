@@ -51,7 +51,7 @@ const TOOL_DECLARATIONS: FunctionDeclaration[] = [
         title: { type: Type.STRING, description: 'Product title' },
         descriptionHtml: { type: Type.STRING, description: 'Product description in clean HTML or prose' },
         priceInr: { type: Type.NUMBER, description: 'Selling price in INR' },
-        category: { type: Type.STRING, description: 'Category name (Oversized T-shirts, Premium T-shirts, Hoodies, Shirts, Jeans, Trousers, Jackets, Accessories)' },
+        category: { type: Type.STRING, description: "Category name (Men's Clothing, Women's Clothing, Shoes, Sneakers, Watches, Jewellery, Sunglasses, Car Collection, Accessories, Oversized T-shirts, Premium T-shirts, Hoodies, Shirts, Jeans, Trousers, Jackets)" },
         gender: { type: Type.STRING, enum: ['Men', 'Women', 'Unisex'], description: 'Target gender' },
         imageUrl: { type: Type.STRING, description: 'Optional uploaded image URL (/uploads/... or https://...)' },
         tags: { type: Type.ARRAY, items: { type: Type.STRING }, description: 'SEO & merchandising tags' },

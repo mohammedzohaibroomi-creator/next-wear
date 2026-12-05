@@ -19,13 +19,14 @@ import { useStore } from '../context/StoreContext';
 const NWMonogram3D = lazy(() => import('../components/three/NWMonogram3D'));
 
 const CATEGORIES = [
-  { name: 'Oversized T-shirts', tag: '320 GSM Boxy', image: '/images/prod-oversized-tee.jpg' },
-  { name: 'Premium T-shirts', tag: 'Mercerized Knit', image: '/images/prod-premium-tee.jpg' },
-  { name: 'Hoodies', tag: '520 GSM Fleece', image: '/images/prod-hoodie.svg' },
-  { name: 'Shirts', tag: 'Tech Poplin', image: '/images/prod-shirt.jpg' },
-  { name: 'Jeans', tag: '14oz Selvedge', image: '/images/prod-jeans.jpg' },
-  { name: 'Trousers', tag: 'Kinetic Tailoring', image: '/images/prod-trousers.svg' },
-  { name: 'Jackets', tag: 'Apex Outerwear', image: '/images/prod-jacket.jpg' },
+  { name: "Men's Clothing", tag: 'Tailoring & Coats', image: '/images/editorial-male.jpg' },
+  { name: "Women's Clothing", tag: 'Sculpted Luxury', image: '/images/editorial-female.jpg' },
+  { name: 'Shoes', tag: 'Italian Calfskin', image: '/images/cat-shoes.svg' },
+  { name: 'Sneakers', tag: 'Monochrome Runners', image: '/images/cat-sneakers.svg' },
+  { name: 'Watches', tag: 'Titanium Horology', image: '/images/cat-watches.svg' },
+  { name: 'Jewellery', tag: '925 Sterling Silver', image: '/images/cat-jewellery.svg' },
+  { name: 'Sunglasses', tag: 'Japanese Acetate', image: '/images/cat-sunglasses.svg' },
+  { name: 'Car Collection', tag: 'Motorsport Capsule', image: '/images/cat-car-collection.svg' },
   { name: 'Accessories', tag: 'Hardware & Carry', image: '/images/prod-accessory.svg' },
 ];
 
@@ -322,7 +323,7 @@ export default function HomePage() {
               02 / Architecture of Dress
             </p>
             <h2 className="font-display text-3xl sm:text-5xl font-bold mt-2">
-              The 8 Core Collections
+              The 9 Luxury Collections
             </h2>
           </div>
           <Link
@@ -333,7 +334,7 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {CATEGORIES.map((cat) => (
             <Link
               key={cat.name}

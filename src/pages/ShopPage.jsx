@@ -6,6 +6,15 @@ import { apiFetch } from '../lib/api';
 
 const CATEGORIES = [
   'All',
+  "Men's Clothing",
+  "Women's Clothing",
+  'Shoes',
+  'Sneakers',
+  'Watches',
+  'Jewellery',
+  'Sunglasses',
+  'Car Collection',
+  'Accessories',
   'Oversized T-shirts',
   'Premium T-shirts',
   'Hoodies',
@@ -13,7 +22,6 @@ const CATEGORIES = [
   'Jeans',
   'Trousers',
   'Jackets',
-  'Accessories',
 ];
 
 const GENDERS = ['All', 'Men', 'Women', 'Unisex'];

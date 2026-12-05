@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <radialGradient id="spot" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#2c2c2c"/>
+      <stop offset="55%" stop-color="#111111"/>
+      <stop offset="100%" stop-color="#050505"/>
+    </radialGradient>
+    <linearGradient id="leather" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3a3a3a"/>
+      <stop offset="40%" stop-color="#141414"/>
+      <stop offset="100%" stop-color="#040404"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.7"/>
+      <stop offset="50%" stop-color="#a3a3a3" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.6"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#spot)"/>
+  <ellipse cx="400" cy="690" rx="250" ry="34" fill="#000000" opacity="0.85"/>
+  <rect x="130" y="690" width="540" height="12" rx="6" fill="#181818" stroke="#ffffff" stroke-opacity="0.12"/>
+  <!-- Sculpted Luxury Derby Shoe -->
+  <path d="M170 595 C175 510 215 445 275 435 C325 425 360 475 420 515 C485 555 590 555 635 588 C655 604 652 632 622 642 L175 642 C158 642 162 618 170 595 Z" fill="url(#leather)" stroke="url(#rim)" stroke-width="2.5"/>
+  <path d="M175 642 L630 642 L624 668 L375 668 L355 656 L265 656 L250 668 L178 668 Z" fill="#090909" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1.5"/>
+  <path d="M278 442 C320 485 370 520 432 542" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round"/>
+  <path d="M350 475 L390 462 M372 492 L412 479 M394 509 L432 497" stroke="#ffffff" stroke-opacity="0.65" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M470 572 C535 574 590 582 626 600" stroke="#ffffff" stroke-opacity="0.25" stroke-width="2" stroke-linecap="round"/>
+</svg>
