@@ -70,27 +70,27 @@ export default function Navbar() {
           : 'bg-[#101010]/85 backdrop-blur-lg border-b border-[#E8DFD3]/8 pt-3 pb-2'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-3">
         {/* Brand Logo */}
-        <Link to="/" className="flex items-center gap-2 sm:gap-3 group min-w-0 shrink">
-          <NWMonogramSVG className="w-7 h-5 sm:w-9 sm:h-7 shrink-0 transition-transform duration-500 group-hover:scale-105" />
-          <div className="leading-none min-w-0">
-            <span className="font-display text-base sm:text-xl tracking-[0.16em] sm:tracking-[0.24em] font-extrabold text-[#E8DFD3] block truncate">
+        <Link to="/" className="flex items-center gap-2 sm:gap-2.5 group shrink-0">
+          <NWMonogramSVG className="w-7 h-5 sm:w-8 sm:h-6 shrink-0 transition-transform duration-500 group-hover:scale-105" />
+          <div className="leading-none shrink-0">
+            <span className="font-display text-base sm:text-lg tracking-[0.16em] sm:tracking-[0.2em] font-extrabold text-[#E8DFD3] block whitespace-nowrap">
               NEXTWEAR
             </span>
-            <span className="block text-[8px] sm:text-[9px] tracking-[0.22em] sm:tracking-[0.36em] text-[#858585] uppercase mt-0.5 truncate">
+            <span className="block text-[8px] sm:text-[9px] tracking-[0.22em] sm:tracking-[0.3em] text-[#858585] uppercase mt-0.5 whitespace-nowrap">
               WEAR THE FUTURE.
             </span>
           </div>
         </Link>
 
         {/* Desktop Links */}
-        <nav className="hidden lg:flex items-center gap-6">
+        <nav className="hidden lg:flex items-center gap-3.5 xl:gap-5">
           {navItems.map((item) => (
             <NavLink
               key={item.label}
               to={item.to}
-              className="text-xs uppercase tracking-[0.2em] text-[#E8DFD3]/80 hover:text-[#E8DFD3] transition-colors relative py-1 after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1px] after:w-0 hover:after:w-full after:bg-[#681629] after:transition-all after:duration-300"
+              className="text-[11px] xl:text-xs uppercase tracking-[0.14em] xl:tracking-[0.18em] text-[#E8DFD3]/80 hover:text-[#E8DFD3] transition-colors relative py-1 whitespace-nowrap after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1px] after:w-0 hover:after:w-full after:bg-[#681629] after:transition-all after:duration-300"
             >
               {item.label}
             </NavLink>
@@ -98,7 +98,7 @@ export default function Navbar() {
         </nav>
 
         {/* Actions */}
-        <div className="flex items-center gap-1 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
@@ -120,7 +120,7 @@ export default function Navbar() {
               <User className="w-4 h-4" />
             )}
             {user && (
-              <span className="hidden xl:inline text-[11px] uppercase tracking-widest text-[#E8DFD3]/90">
+              <span className="hidden 2xl:inline text-[11px] uppercase tracking-widest text-[#E8DFD3]/90">
                 {user.name.split(' ')[0]}
               </span>
             )}
@@ -157,7 +157,7 @@ export default function Navbar() {
             href={ADMIN_PORTAL_URL}
             target="_blank"
             rel="noreferrer"
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#681629]/25 hover:bg-[#681629] border border-[#681629]/60 text-[10px] uppercase tracking-[0.18em] font-semibold text-[#E8DFD3] transition-colors whitespace-nowrap shrink-0"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#681629]/25 hover:bg-[#681629] border border-[#681629]/60 text-[10px] uppercase tracking-[0.14em] font-semibold text-[#E8DFD3] transition-colors whitespace-nowrap shrink-0"
           >
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>Admin Login</span>
