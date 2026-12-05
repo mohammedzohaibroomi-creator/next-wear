@@ -35,11 +35,16 @@ router.get('/config', (_req, res) => {
   const settings = Object.fromEntries(settingsRows.map((r) => [r.key, r.value]));
 
   const reviews = db
-    .prepare('SELECT * FROM reviews ORDER BY id DESC LIMIT 6')
+    .prepare('SELECT * FROM reviews ORDER BY id DESC LIMIT 8')
+    .all();
+
+  const coupons = db
+    .prepare('SELECT id, code, discount_type, discount_value, min_order_inr, expires_at FROM coupons WHERE active = 1 ORDER BY id DESC LIMIT 4')
     .all();
 
   res.json({
     banners,
+    coupons,
     codEnabled: settings.cod_enabled === 'true',
     whatsappNumber: settings.whatsapp_number || '917013928603',
     freeShippingThresholdInr: Number(settings.free_shipping_threshold_inr || 4999),

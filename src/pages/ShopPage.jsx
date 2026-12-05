@@ -6,6 +6,15 @@ import { apiFetch } from '../lib/api';
 
 const CATEGORIES = [
   'All',
+  "Men's Clothing",
+  "Women's Clothing",
+  'Shoes',
+  'Sneakers',
+  'Watches',
+  'Jewellery',
+  'Sunglasses',
+  'Car Collection',
+  'Accessories',
   'Oversized T-shirts',
   'Premium T-shirts',
   'Hoodies',
@@ -13,7 +22,6 @@ const CATEGORIES = [
   'Jeans',
   'Trousers',
   'Jackets',
-  'Accessories',
 ];
 
 const GENDERS = ['All', 'Men', 'Women', 'Unisex'];
@@ -52,13 +60,13 @@ export default function ShopPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#101010] pt-28 pb-24">
+    <div className="min-h-screen bg-[#090909] text-white pt-32 pb-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-white/10">
           <div>
-            <p className="text-xs uppercase tracking-[0.32em] text-[#8a2139] font-semibold">
-              NEXTWEAR Archive
+            <p className="text-xs uppercase tracking-[0.32em] text-neutral-400 font-semibold">
+              NEXTWEAR International Marketplace
             </p>
             <h1 className="font-display text-3xl sm:text-5xl font-bold mt-2">
               {tag === 'new'
@@ -66,34 +74,34 @@ export default function ShopPage() {
                 : tag === 'bestseller'
                 ? 'Best Sellers'
                 : tag === 'trending'
-                ? 'Trending Drop'
+                ? 'Trending Now'
                 : category !== 'All'
                 ? category
                 : gender !== 'All'
                 ? `${gender}’s Collection`
-                : 'All Silhouettes'}
+                : 'All Collections'}
             </h1>
-            <p className="text-xs text-[#858585] mt-2">
-              Showing {products.length} sample luxury pieces • Pan-India Express Delivery
+            <p className="text-xs text-neutral-400 mt-2">
+              Showing {products.length} curated luxury pieces • Express Delivery &amp; COD
             </p>
           </div>
 
           {/* Search & Sort */}
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative">
-              <Search className="w-4 h-4 text-[#858585] absolute left-3.5 top-3" />
+              <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-3" />
               <input
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search collection..."
-                className="pl-10 pr-8 py-2.5 rounded-full bg-[#161616] border border-white/10 text-xs focus:outline-none focus:border-[#681629] w-56"
+                className="pl-10 pr-8 py-2.5 rounded-full bg-[#141414] border border-white/15 text-xs text-white focus:outline-none focus:border-white w-56"
               />
               {searchInput && (
                 <button
                   type="button"
                   onClick={() => setSearchInput('')}
-                  className="absolute right-3 top-2.5 text-[#858585] hover:text-white cursor-pointer"
+                  className="absolute right-3 top-2.5 text-neutral-400 hover:text-white cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -103,7 +111,7 @@ export default function ShopPage() {
             <select
               value={sort}
               onChange={(e) => updateParam('sort', e.target.value)}
-              className="px-4 py-2.5 rounded-full bg-[#161616] border border-white/10 text-xs text-[#E8DFD3] focus:outline-none focus:border-[#681629]"
+              className="px-4 py-2.5 rounded-full bg-[#141414] border border-white/15 text-xs text-white focus:outline-none focus:border-white"
             >
               <option value="featured">Sort: Featured</option>
               <option value="newest">Sort: Newest</option>
@@ -116,7 +124,7 @@ export default function ShopPage() {
         {/* Filter Pills */}
         <div className="py-6 space-y-4">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] uppercase tracking-[0.22em] text-[#858585] mr-2 flex items-center gap-1.5">
+            <span className="text-[11px] uppercase tracking-[0.22em] text-neutral-400 mr-2 flex items-center gap-1.5">
               <SlidersHorizontal className="w-3.5 h-3.5" /> Gender:
             </span>
             {GENDERS.map((g) => (
@@ -126,8 +134,8 @@ export default function ShopPage() {
                 onClick={() => updateParam('gender', g)}
                 className={`px-4 py-1.5 rounded-full text-xs uppercase tracking-widest border transition-colors cursor-pointer ${
                   gender === g
-                    ? 'bg-[#E8DFD3] text-[#101010] border-[#E8DFD3] font-semibold'
-                    : 'bg-[#151515] text-[#858585] border-white/10 hover:text-[#E8DFD3]'
+                    ? 'bg-white text-[#090909] border-white font-semibold'
+                    : 'bg-[#141414] text-neutral-400 border-white/15 hover:text-white'
                 }`}
               >
                 {g}
@@ -138,7 +146,7 @@ export default function ShopPage() {
               <button
                 type="button"
                 onClick={() => updateParam('tag', '')}
-                className="ml-2 px-3 py-1.5 rounded-full text-xs bg-[#681629] text-[#E8DFD3] flex items-center gap-1 cursor-pointer"
+                className="ml-2 px-3 py-1.5 rounded-full text-xs bg-white text-[#090909] font-semibold flex items-center gap-1 cursor-pointer"
               >
                 Tag: {tag} <X className="w-3 h-3" />
               </button>
@@ -153,8 +161,8 @@ export default function ShopPage() {
                 onClick={() => updateParam('category', c)}
                 className={`px-4 py-2 rounded-full text-xs tracking-wider border transition-colors cursor-pointer ${
                   category === c
-                    ? 'bg-[#681629] text-[#E8DFD3] border-[#681629] font-medium'
-                    : 'bg-[#151515] text-[#E8DFD3]/75 border-white/10 hover:border-white/25'
+                    ? 'bg-white text-[#090909] border-white font-bold'
+                    : 'bg-[#141414] text-neutral-300 border-white/10 hover:border-white/35 hover:text-white'
                 }`}
               >
                 {c}
@@ -165,11 +173,11 @@ export default function ShopPage() {
 
         {/* Grid */}
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 py-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 py-8">
             {[...Array(8)].map((_, i) => (
               <div
                 key={i}
-                className="aspect-[4/5] rounded-2xl bg-[#161616] animate-pulse border border-white/5"
+                className="aspect-[4/5] rounded-2xl bg-[#141414] animate-pulse border border-white/5"
               />
             ))}
           </div>
@@ -182,13 +190,13 @@ export default function ShopPage() {
                 setSearchInput('');
                 setSearchParams({});
               }}
-              className="px-6 py-3 rounded-full bg-[#681629] text-xs uppercase tracking-[0.2em] cursor-pointer"
+              className="px-6 py-3 rounded-full bg-white text-[#090909] font-bold text-xs uppercase tracking-[0.2em] cursor-pointer"
             >
               Reset All Filters
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {products.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}

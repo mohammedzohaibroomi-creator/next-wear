@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <radialGradient id="spot" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#2e2e2e"/>
+      <stop offset="60%" stop-color="#101010"/>
+      <stop offset="100%" stop-color="#050505"/>
+    </radialGradient>
+    <linearGradient id="upper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5f5f5"/>
+      <stop offset="45%" stop-color="#525252"/>
+      <stop offset="100%" stop-color="#111111"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#spot)"/>
+  <ellipse cx="400" cy="680" rx="260" ry="30" fill="#000000" opacity="0.8"/>
+  <g transform="rotate(-10 400 500)">
+    <!-- Architectural Chunky Sole -->
+    <path d="M150 565 L650 565 C665 565 670 598 648 618 L158 618 C138 618 138 565 150 565 Z" fill="#ffffff"/>
+    <path d="M175 595 L235 595 M275 595 L355 595 M405 595 L495 595 M545 595 L625 595" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+    <!-- Sneaker Upper -->
+    <path d="M165 565 L188 418 C215 395 255 412 295 438 C345 470 390 420 445 452 C515 492 595 505 642 542 L646 565 Z" fill="url(#upper)" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2"/>
+    <path d="M250 442 C310 500 375 538 490 548" stroke="#0a0a0a" stroke-width="6" stroke-linecap="round"/>
+    <path d="M385 450 L425 432 M415 470 L455 452 M445 490 L485 472" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+    <path d="M210 490 L330 490 L365 565 L200 565 Z" fill="#121212" opacity="0.85"/>
+  </g>
+</svg>

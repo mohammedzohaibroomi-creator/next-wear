@@ -22,6 +22,15 @@ import { apiFetch, formatINR } from '../lib/api';
 import { downloadBrandedProductQr } from '../lib/productQr';
 
 const CATEGORIES = [
+  "Men's Clothing",
+  "Women's Clothing",
+  'Shoes',
+  'Sneakers',
+  'Watches',
+  'Jewellery',
+  'Sunglasses',
+  'Car Collection',
+  'Accessories',
   'Oversized T-shirts',
   'Premium T-shirts',
   'Hoodies',
@@ -29,7 +38,6 @@ const CATEGORIES = [
   'Jeans',
   'Trousers',
   'Jackets',
-  'Accessories',
 ];
 
 const ORDER_STATUSES = [

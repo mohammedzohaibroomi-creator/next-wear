@@ -10,8 +10,20 @@ router.get('/', (req, res) => {
   const params = [];
 
   if (category && category !== 'All') {
-    conditions.push('category = ?');
-    params.push(String(category));
+    if (category === "Men's Clothing") {
+      conditions.push(
+        "(category = ? OR (gender IN ('Men', 'Unisex') AND category IN ('Oversized T-shirts', 'Premium T-shirts', 'Hoodies', 'Shirts', 'Jeans', 'Trousers', 'Jackets')))"
+      );
+      params.push("Men's Clothing");
+    } else if (category === "Women's Clothing") {
+      conditions.push(
+        "(category = ? OR (gender IN ('Women', 'Unisex') AND category IN ('Oversized T-shirts', 'Premium T-shirts', 'Hoodies', 'Shirts', 'Jeans', 'Trousers', 'Jackets')))"
+      );
+      params.push("Women's Clothing");
+    } else {
+      conditions.push('category = ?');
+      params.push(String(category));
+    }
   }
   if (gender && gender !== 'All') {
     if (gender === 'Men' || gender === 'Women') {

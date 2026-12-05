@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <radialGradient id="spot" cx="50%" cy="45%" r="58%">
+      <stop offset="0%" stop-color="#2a2a2a"/>
+      <stop offset="55%" stop-color="#0d0d0d"/>
+      <stop offset="100%" stop-color="#050505"/>
+    </radialGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85"/>
+      <stop offset="25%" stop-color="#333333"/>
+      <stop offset="70%" stop-color="#0d0d0d"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#spot)"/>
+  <ellipse cx="400" cy="635" rx="320" ry="26" fill="#000000" opacity="0.9"/>
+  <!-- Sleek Supercar Silhouette -->
+  <path d="M85 568 C95 520 155 495 235 486 L345 415 C415 395 510 402 585 452 L695 478 C725 490 730 535 715 568 Z" fill="url(#body)" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.5"/>
+  <!-- Cockpit Glass -->
+  <path d="M268 482 L352 426 C415 412 490 416 555 458 L268 482 Z" fill="#050505" stroke="#ffffff" stroke-opacity="0.4" stroke-width="1.5"/>
+  <!-- Aerodynamic Light Blade -->
+  <path d="M625 505 L702 512 L685 524 L615 516 Z" fill="#ffffff" opacity="0.9"/>
+  <path d="M98 525 L165 520 L155 532 L95 534 Z" fill="#ffffff" opacity="0.7"/>
+  <!-- Wheels -->
+  <circle cx="220" cy="568" r="68" fill="#080808" stroke="#ffffff" stroke-opacity="0.65" stroke-width="4"/>
+  <circle cx="220" cy="568" r="42" fill="#141414" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
+  <circle cx="220" cy="568" r="12" fill="#ffffff"/>
+  <circle cx="585" cy="568" r="68" fill="#080808" stroke="#ffffff" stroke-opacity="0.65" stroke-width="4"/>
+  <circle cx="585" cy="568" r="42" fill="#141414" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
+  <circle cx="585" cy="568" r="12" fill="#ffffff"/>
+</svg>
