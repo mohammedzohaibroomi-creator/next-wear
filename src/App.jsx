@@ -148,7 +148,8 @@ export default function App() {
   const [messages, setMessages] = useState([]);
   const [aiDrawerOpen, setAiDrawerOpen] = useState(false);
   const [waShipAlert, setWaShipAlert] = useState(null);
-  const [credForm, setCredForm] = useState({ email: '', password: '' });
+  const [credForm, setCredForm] = useState({ name: '', email: '', password: '' });
+  const [showCredPassword, setShowCredPassword] = useState(false);
   const [uploadingMedia, setUploadingMedia] = useState(false);
   const [aiAsking, setAiAsking] = useState(false);
   const [lastCreatedProduct, setLastCreatedProduct] = useState(null);
@@ -546,14 +547,14 @@ export default function App() {
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
                 <label className="block text-[11px] font-medium text-[#E8DFD3]/85 mb-1.5">
-                  Admin ID
+                  Admin Username or Email
                 </label>
                 <input
-                  type="email"
+                  type="text"
                   required
                   value={loginForm.email}
                   onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
-                  placeholder="Enter Admin ID"
+                  placeholder="Enter Admin Username or Email"
                   className="w-full px-4 py-2.5 rounded-xl bg-[#0A0A0C] border border-white/10 text-xs text-[#E8DFD3] placeholder:text-[#858585]/70 focus:outline-none focus:border-[#681629]"
                 />
               </div>
@@ -674,6 +675,20 @@ export default function App() {
             >
               <Bell className="w-3.5 h-3.5 text-[#8a2139]" />
               {notifPerm === 'granted' ? 'Alerts Active' : 'Enable Phone Alerts'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTab('settings');
+                setTimeout(() => {
+                  document.getElementById('admin-credentials-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 80);
+              }}
+              className="px-3.5 py-2 rounded-full bg-[#181818] border border-white/15 hover:border-[#681629] text-xs flex items-center gap-1.5 cursor-pointer"
+              title="Edit Admin Username & Password"
+            >
+              <Lock className="w-3.5 h-3.5 text-[#8a2139]" />
+              Edit Login
             </button>
             <a
               href={STOREFRONT_URL}
@@ -1775,6 +1790,7 @@ export default function App() {
 
             {/* Admin Login Credentials Card */}
             <form
+              id="admin-credentials-card"
               onSubmit={async (e) => {
                 e.preventDefault();
                 try {
@@ -1782,39 +1798,79 @@ export default function App() {
                     method: 'PATCH',
                     body: JSON.stringify(credForm),
                   });
+                  if (res.token) localStorage.setItem(TOKEN_KEY, res.token);
                   setUser(res.user);
-                  setCredForm({ email: '', password: '' });
-                  notify(`Admin login updated to ${res.user.email}.`);
+                  setCredForm({ name: '', email: '', password: '' });
+                  notify(`Admin login updated (${res.user.name} • ${res.user.email}).`);
                 } catch (err) {
                   notify(err.message);
                 }
               }}
-              className="p-6 rounded-2xl bg-[#151515] border border-white/10 space-y-4"
+              className="p-6 rounded-2xl bg-[#151515] border border-[#681629]/40 space-y-4"
             >
-              <h2 className="font-display text-lg font-bold">Update Admin ID &amp; Password</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
-                <input
-                  type="email"
-                  required
-                  value={credForm.email}
-                  onChange={(e) => setCredForm({ ...credForm, email: e.target.value })}
-                  placeholder={`New Admin Email (current: ${user.email})`}
-                  className="px-4 py-2.5 rounded-xl bg-[#101010] border border-white/10 text-xs"
-                />
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={credForm.password}
-                  onChange={(e) => setCredForm({ ...credForm, password: e.target.value })}
-                  placeholder="New Admin Password (min 6 chars)"
-                  className="px-4 py-2.5 rounded-xl bg-[#101010] border border-white/10 text-xs"
-                />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-display text-lg font-bold flex items-center gap-2">
+                    <Lock className="w-4 h-4 text-[#8a2139]" /> Edit Admin Username, Email &amp; Password
+                  </h2>
+                  <p className="text-xs text-[#858585] mt-0.5">
+                    Current Username: <span className="text-[#E8DFD3]">{user.name}</span> • Current Email: <span className="text-[#E8DFD3]">{user.email}</span>
+                  </p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+                <div>
+                  <label className="block text-[10px] uppercase text-[#858585] mb-1">
+                    Admin Username
+                  </label>
+                  <input
+                    type="text"
+                    value={credForm.name}
+                    onChange={(e) => setCredForm({ ...credForm, name: e.target.value })}
+                    placeholder={user.name || 'New Username'}
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#101010] border border-white/10 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] uppercase text-[#858585] mb-1">
+                    Admin Login Email
+                  </label>
+                  <input
+                    type="email"
+                    value={credForm.email}
+                    onChange={(e) => setCredForm({ ...credForm, email: e.target.value })}
+                    placeholder={user.email || 'New Email'}
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#101010] border border-white/10 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] uppercase text-[#858585] mb-1">
+                    New Password (optional if unchanged)
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showCredPassword ? 'text' : 'password'}
+                      minLength={6}
+                      value={credForm.password}
+                      onChange={(e) => setCredForm({ ...credForm, password: e.target.value })}
+                      placeholder="New Password (min 6 chars)"
+                      className="w-full pl-4 pr-10 py-2.5 rounded-xl bg-[#101010] border border-white/10 text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowCredPassword((s) => !s)}
+                      aria-label="Toggle new password visibility"
+                      className="absolute right-3 top-2.5 text-[#858585] hover:text-[#E8DFD3] cursor-pointer"
+                    >
+                      {showCredPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
                 <button
                   type="submit"
                   className="py-2.5 px-5 rounded-xl bg-[#681629] hover:bg-[#8a2139] text-xs uppercase font-bold cursor-pointer"
                 >
-                  Update Credentials
+                  Save Credentials
                 </button>
               </div>
             </form>
