@@ -9,7 +9,6 @@ import CartDrawer from './components/CartDrawer';
 import AuthModal from './components/AuthModal';
 import SearchModal from './components/SearchModal';
 import WhatsAppButton from './components/WhatsAppButton';
-import CustomerChatWidget from './components/CustomerChatWidget';
 import MobileBottomNav from './components/MobileBottomNav';
 import HomePage from './pages/HomePage';
 import ShopPage from './pages/ShopPage';
@@ -38,7 +37,6 @@ function FloatingWidgets() {
   return (
     <>
       <WhatsAppButton />
-      <CustomerChatWidget />
       <MobileBottomNav />
     </>
   );

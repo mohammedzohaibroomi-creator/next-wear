@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   ArrowUpRight,
-  Box,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Instagram,
   Shield,
   Sparkles,
@@ -13,7 +14,7 @@ import {
 } from 'lucide-react';
 import ErrorBoundary from '../components/ErrorBoundary';
 import ProductCard from '../components/ProductCard';
-import { apiFetch, formatINR } from '../lib/api';
+import { apiFetch } from '../lib/api';
 import { useStore } from '../context/StoreContext';
 
 const NWMonogram3D = lazy(() => import('../components/three/NWMonogram3D'));
@@ -33,14 +34,11 @@ const CATEGORIES = [
 export default function HomePage() {
   const { config } = useStore();
   const [products, setProducts] = useState([]);
-  const [showcaseIndex, setShowcaseIndex] = useState(0);
   const [catalogTab, setCatalogTab] = useState('featured');
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterMsg, setNewsletterMsg] = useState('');
   const pageRef = useRef(null);
-
-  const [showVault3D, setShowVault3D] = useState(false);
-  const vaultRef = useRef(null);
+  const sliderRef = useRef(null);
 
   useEffect(() => {
     apiFetch('/api/products')
@@ -48,25 +46,9 @@ export default function HomePage() {
       .catch(() => {});
   }, []);
 
-  // Only initialize heavy second 3D WebGL stage when scrolled near it so initial homepage paint is instant
-  useEffect(() => {
-    const el = vaultRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setShowVault3D(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setShowVault3D(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '250px' }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  const scrollSlider = (dir) => {
+    sliderRef.current?.scrollBy({ left: dir * 340, behavior: 'smooth' });
+  };
 
   const heroBanner =
     config.banners?.find((b) => b.position === 'hero') || {
@@ -97,8 +79,11 @@ export default function HomePage() {
   const newArrivals = products.filter((p) => p.is_new_arrival).slice(0, 8);
   const bestSellers = products.filter((p) => p.is_best_seller).slice(0, 8);
   const trending = products.filter((p) => p.is_trending).slice(0, 8);
-  const featured3D = products.filter((p) => p.is_featured).slice(0, 5);
-  const active3DProduct = featured3D[showcaseIndex] || products[0];
+  const latestApparel = (
+    products.filter((p) => p.is_new_arrival).length > 0
+      ? products.filter((p) => p.is_new_arrival)
+      : products
+  ).slice(0, 12);
 
   const catalogTabMap = {
     featured: {
@@ -185,11 +170,11 @@ export default function HomePage() {
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <a
-                href="#showcase-3d"
+                href="#latest-apparel"
                 className="inline-flex items-center gap-2.5 px-7 py-4 rounded-full bg-[#151515]/75 hover:bg-white/10 border border-[#E8DFD3]/20 text-xs uppercase tracking-[0.24em] backdrop-blur-md transition-colors"
               >
-                <Box className="w-4 h-4 text-[#8a2139]" />
-                3D Vault
+                <Sparkles className="w-4 h-4 text-[#8a2139]" />
+                Latest Apparel
               </a>
             </div>
 
@@ -243,74 +228,58 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* 2. INTERACTIVE 3D PRODUCT SHOWCASE */}
-      <section id="showcase-3d" className="reveal-section py-24 luxury-grid-bg relative border-b border-white/5">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-5 space-y-6">
-            <p className="text-xs uppercase tracking-[0.32em] text-[#8a2139] font-semibold">
-              01 / Spatial Atelier
-            </p>
-            <h2 className="font-display text-3xl sm:text-5xl font-bold leading-tight">
-              3D Rotating <span className="font-editorial italic font-normal text-[#E8DFD3]/90">Silhouette</span> Vault
-            </h2>
-            <p className="text-sm text-[#858585] leading-relaxed">
-              Inspect flagship NEXTWEAR silhouettes suspended in our WebGL studio. Drag to orbit in
-              360° or switch pieces below to preview our signature burgundy and obsidian drops.
-            </p>
+      {/* 2. LATEST APPAREL PRODUCT SLIDER */}
+      <section id="latest-apparel" className="reveal-section py-20 luxury-grid-bg relative border-b border-white/5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
+              <p className="text-xs uppercase tracking-[0.32em] text-[#8a2139] font-semibold">
+                01 / Fresh From Atelier
+              </p>
+              <h2 className="font-display text-3xl sm:text-5xl font-bold mt-2">
+                Latest Apparel{' '}
+                <span className="font-editorial italic font-normal text-[#E8DFD3]/90">Slider</span>
+              </h2>
+            </div>
 
-            {/* Selector Pills */}
-            <div className="space-y-2.5">
-              {featured3D.map((item, i) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setShowcaseIndex(i)}
-                  className={`w-full text-left p-3.5 rounded-xl border transition-all flex items-center justify-between cursor-pointer ${
-                    i === showcaseIndex
-                      ? 'bg-[#681629]/25 border-[#681629] text-[#E8DFD3]'
-                      : 'bg-[#151515]/80 border-white/8 text-[#858585] hover:border-white/25 hover:text-[#E8DFD3]'
-                  }`}
-                >
-                  <div>
-                    <div className="text-sm font-medium text-[#E8DFD3]">{item.name}</div>
-                    <div className="text-[11px] text-[#858585]">{item.category} • {item.fabric_spec?.split('•')[0]}</div>
-                  </div>
-                  <span className="font-display text-sm font-bold text-[#E8DFD3]">
-                    {formatINR(item.price_inr)}
-                  </span>
-                </button>
-              ))}
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => scrollSlider(-1)}
+                aria-label="Scroll latest apparel left"
+                className="w-10 h-10 rounded-full bg-[#151515] border border-white/15 hover:border-[#681629] hover:bg-[#681629]/30 flex items-center justify-center text-[#E8DFD3] transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollSlider(1)}
+                aria-label="Scroll latest apparel right"
+                className="w-10 h-10 rounded-full bg-[#151515] border border-white/15 hover:border-[#681629] hover:bg-[#681629]/30 flex items-center justify-center text-[#E8DFD3] transition-colors cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+              <Link
+                to="/shop?tag=new"
+                className="ml-2 text-xs uppercase tracking-[0.22em] text-[#E8DFD3]/80 hover:text-[#E8DFD3] flex items-center gap-1.5"
+              >
+                View All <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
           </div>
 
           <div
-            ref={vaultRef}
-            className="lg:col-span-7 relative rounded-3xl bg-gradient-to-b from-[#171717] to-[#101010] border border-[#E8DFD3]/10 overflow-hidden shadow-2xl"
+            ref={sliderRef}
+            className="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-2"
           >
-            <div className="absolute top-4 left-5 z-10 text-[10px] uppercase tracking-[0.28em] text-[#858585] pointer-events-none">
-              Drag to Orbit • WebGL Real-Time Stage
-            </div>
-            <ErrorBoundary>
-              {showVault3D ? (
-                <Suspense
-                  fallback={
-                    <div className="w-full h-[420px] sm:h-[500px] flex items-center justify-center text-xs uppercase tracking-widest text-[#858585]">
-                      Preparing 3D Stage...
-                    </div>
-                  }
-                >
-                  <NWMonogram3D
-                    orbit={true}
-                    interactive={false}
-                    className="w-full h-[420px] sm:h-[500px]"
-                  />
-                </Suspense>
-              ) : (
-                <div className="w-full h-[420px] sm:h-[500px] flex items-center justify-center text-xs uppercase tracking-widest text-[#858585]">
-                  3D Orbit Stage
-                </div>
-              )}
-            </ErrorBoundary>
+            {latestApparel.map((p) => (
+              <div
+                key={p.id}
+                className="shrink-0 w-[68vw] sm:w-[270px] lg:w-[290px] snap-start"
+              >
+                <ProductCard product={p} />
+              </div>
+            ))}
           </div>
         </div>
       </section>
