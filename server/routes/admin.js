@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import multer from 'multer';
+import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
@@ -7,6 +8,7 @@ import { GoogleGenAI, Type } from '@google/genai';
 import {
   createAutoInvoiceForOrder,
   db,
+  IS_SERVERLESS,
   serializeInvoice,
   serializeOrder,
   serializeProduct,
@@ -72,6 +74,18 @@ router.post('/upload', (req, res) => {
     }
     if (!req.file) {
       return res.status(400).json({ error: 'No media file provided.' });
+    }
+    if (
+      IS_SERVERLESS &&
+      String(req.file.mimetype || '').startsWith('image/') &&
+      req.file.size <= 2 * 1024 * 1024
+    ) {
+      const dataUri = `data:${req.file.mimetype};base64,${fs.readFileSync(req.file.path).toString('base64')}`;
+      return res.status(201).json({
+        url: dataUri,
+        filename: req.file.filename,
+        size: req.file.size,
+      });
     }
     return res.status(201).json({
       url: `/uploads/${req.file.filename}`,

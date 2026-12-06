@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import bcrypt from 'bcryptjs';
 
-const IS_SERVERLESS = Boolean(
+export const IS_SERVERLESS = Boolean(
   process.env.VERCEL ||
     process.env.NETLIFY ||
     process.env.AWS_LAMBDA_FUNCTION_NAME ||

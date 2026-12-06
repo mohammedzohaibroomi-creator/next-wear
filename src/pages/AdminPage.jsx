@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
-import { apiFetch, formatINR } from '../lib/api';
+import { apiFetch, formatINR, setStoredToken } from '../lib/api';
 import { downloadBrandedProductQr } from '../lib/productQr';
 
 const CATEGORIES = [
@@ -71,6 +71,7 @@ export default function AdminPage() {
   const [coupons, setCoupons] = useState([]);
   const [banners, setBanners] = useState([]);
   const [settings, setSettings] = useState({ cod_enabled: 'true', whatsapp_number: '919820011223', free_shipping_threshold_inr: '4999' });
+  const [credForm, setCredForm] = useState({ name: '', email: '', password: '' });
   const [toast, setToast] = useState('');
 
   // Product Form
@@ -1024,6 +1025,64 @@ export default function AdminPage() {
                 </button>
               </div>
             </div>
+
+            {/* Admin Login Credentials Editor */}
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                try {
+                  const res = await apiFetch('/api/admin/credentials', {
+                    method: 'PATCH',
+                    body: JSON.stringify(credForm),
+                  });
+                  if (res.token) setStoredToken(res.token);
+                  setCredForm({ name: '', email: '', password: '' });
+                  notify(`Admin login updated (${res.user.name} • ${res.user.email}).`);
+                } catch (err) {
+                  notify(err.message);
+                }
+              }}
+              className="p-6 rounded-2xl bg-[#141414] border border-[#681629]/40 space-y-4"
+            >
+              <div>
+                <h2 className="font-display text-lg font-bold flex items-center gap-2">
+                  <Lock className="w-4 h-4 text-[#8a2139]" /> Edit Admin Username, Email &amp; Password
+                </h2>
+                <p className="text-xs text-[#858585] mt-0.5">
+                  Current: {user.name} ({user.email})
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                <input
+                  type="text"
+                  value={credForm.name}
+                  onChange={(e) => setCredForm({ ...credForm, name: e.target.value })}
+                  placeholder={user.name || 'New Username'}
+                  className="px-4 py-2.5 rounded-xl bg-[#101010] border border-white/10 text-xs"
+                />
+                <input
+                  type="email"
+                  value={credForm.email}
+                  onChange={(e) => setCredForm({ ...credForm, email: e.target.value })}
+                  placeholder={user.email || 'New Email'}
+                  className="px-4 py-2.5 rounded-xl bg-[#101010] border border-white/10 text-xs"
+                />
+                <input
+                  type="password"
+                  minLength={6}
+                  value={credForm.password}
+                  onChange={(e) => setCredForm({ ...credForm, password: e.target.value })}
+                  placeholder="New Password (optional)"
+                  className="px-4 py-2.5 rounded-xl bg-[#101010] border border-white/10 text-xs"
+                />
+                <button
+                  type="submit"
+                  className="py-2.5 px-5 rounded-xl bg-[#681629] hover:bg-[#8a2139] text-xs uppercase font-bold cursor-pointer"
+                >
+                  Save Credentials
+                </button>
+              </div>
+            </form>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               <form
