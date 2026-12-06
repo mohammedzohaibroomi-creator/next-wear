@@ -22,7 +22,12 @@ initDatabase();
 
 const app = express();
 const PORT = Number(process.env.PORT || 5000);
-const isLambda = Boolean(process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.LAMBDA_TASK_ROOT);
+const isLambda = Boolean(
+  process.env.NETLIFY ||
+    process.env.VERCEL ||
+    process.env.AWS_LAMBDA_FUNCTION_NAME ||
+    process.env.LAMBDA_TASK_ROOT
+);
 
 await bootstrapAutomationEngine(!isLambda);
 
@@ -78,7 +83,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api', createWebhookRouter());
 app.use('/api/automation', createAutomationRouter());
 
-// Serve production Vite build when running standalone (not inside Netlify Functions)
+// Serve production Vite build when running standalone (not inside a serverless function)
 const distDir = path.resolve(process.cwd(), 'dist');
 if (!isLambda && fs.existsSync(distDir)) {
   app.use(express.static(distDir));
