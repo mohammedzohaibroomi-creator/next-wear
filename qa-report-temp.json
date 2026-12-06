@@ -1,0 +1,22 @@
+{
+  "summary": "The workspace preview loads the Admin Studio login screen. The analytics API route exists and returns the expected unauthenticated response rather than a 404.",
+  "groups": [
+    {
+      "title": "Admin Studio preview loads",
+      "checks": [
+        {
+          "label": "Admin Studio login screen renders",
+          "status": "passed",
+          "startSeconds": 0.0,
+          "endSeconds": 0.3
+        },
+        {
+          "label": "Analytics route responds with authentication required",
+          "status": "passed",
+          "startSeconds": 0.3,
+          "endSeconds": 0.3
+        }
+      ]
+    }
+  ]
+}
