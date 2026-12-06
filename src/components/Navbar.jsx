@@ -7,9 +7,13 @@ import { useStore } from '../context/StoreContext';
 import { NWMonogramSVG } from './three/NWMonogram3D';
 
 const ADMIN_PORTAL_URL =
-  typeof window !== 'undefined' && window.location.hostname.endsWith('netlify.app')
+  import.meta.env.VITE_ADMIN_PORTAL_URL ||
+  (typeof window !== 'undefined' && window.location.hostname.endsWith('.netlify.app')
     ? 'https://nextwear-admin.netlify.app'
-    : 'http://localhost:5001';
+    : typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app')
+    ? '/admin'
+    : 'http://localhost:5001');
+const IS_INTERNAL_ADMIN = ADMIN_PORTAL_URL.startsWith('/');
 
 const CATEGORY_STRIP = [
   { label: 'All Luxury', to: '/shop', cat: null },
@@ -153,15 +157,25 @@ export default function Navbar() {
             )}
           </button>
 
-          <a
-            href={ADMIN_PORTAL_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#681629]/25 hover:bg-[#681629] border border-[#681629]/60 text-[10px] uppercase tracking-[0.14em] font-semibold text-[#E8DFD3] transition-colors whitespace-nowrap shrink-0"
-          >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Admin Login</span>
-          </a>
+          {IS_INTERNAL_ADMIN ? (
+            <Link
+              to={ADMIN_PORTAL_URL}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#681629]/25 hover:bg-[#681629] border border-[#681629]/60 text-[10px] uppercase tracking-[0.14em] font-semibold text-[#E8DFD3] transition-colors whitespace-nowrap shrink-0"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Admin Login</span>
+            </Link>
+          ) : (
+            <a
+              href={ADMIN_PORTAL_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#681629]/25 hover:bg-[#681629] border border-[#681629]/60 text-[10px] uppercase tracking-[0.14em] font-semibold text-[#E8DFD3] transition-colors whitespace-nowrap shrink-0"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Admin Login</span>
+            </a>
+          )}
 
           <button
             type="button"
@@ -217,15 +231,25 @@ export default function Navbar() {
             <Link to="/track-order" onClick={() => setMobileOpen(false)} className="hover:text-[#E8DFD3]">
               Track Order
             </Link>
-            <a
-              href={ADMIN_PORTAL_URL}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => setMobileOpen(false)}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#681629]/30 border border-[#681629]/60 text-[#E8DFD3] text-[11px] uppercase tracking-wider font-semibold"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" /> Admin Login
-            </a>
+            {IS_INTERNAL_ADMIN ? (
+              <Link
+                to={ADMIN_PORTAL_URL}
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#681629]/30 border border-[#681629]/60 text-[#E8DFD3] text-[11px] uppercase tracking-wider font-semibold"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" /> Admin Login
+              </Link>
+            ) : (
+              <a
+                href={ADMIN_PORTAL_URL}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#681629]/30 border border-[#681629]/60 text-[#E8DFD3] text-[11px] uppercase tracking-wider font-semibold"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" /> Admin Login
+              </a>
+            )}
           </div>
         </div>
       )}

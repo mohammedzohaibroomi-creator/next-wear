@@ -3,7 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import bcrypt from 'bcryptjs';
 
-const IS_SERVERLESS = Boolean(process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.LAMBDA_TASK_ROOT);
+const IS_SERVERLESS = Boolean(
+  process.env.VERCEL ||
+    process.env.NETLIFY ||
+    process.env.AWS_LAMBDA_FUNCTION_NAME ||
+    process.env.LAMBDA_TASK_ROOT
+);
 const DATA_DIR = IS_SERVERLESS
   ? '/tmp/nextware_data'
   : path.resolve(process.cwd(), 'server', 'data');
@@ -258,7 +263,7 @@ function seedInitialData() {
       {
         slug: 'nw-01-monolith-oversized-tee',
         name: 'NW-01 Monolith Oversized Tee',
-        subtitle: 'Sample Product â€¢ 320GSM Drop-Shoulder Architecture',
+        subtitle: 'Sample Product • 320GSM Drop-Shoulder Architecture',
         description:
           'Engineered from 320GSM combed organic Indian cotton with a sculpted drop-shoulder silhouette, double-rib collar, and high-density NW obsidian-burgundy chest insignia.',
         category: 'Oversized T-shirts',
@@ -273,7 +278,7 @@ function seedInitialData() {
           { name: 'Champagne Ivory', hex: '#E8DFD3' },
         ],
         images: ['/images/prod-oversized-tee.jpg', '/images/editorial-male.jpg', '/images/prod-premium-tee.jpg'],
-        fabric_spec: '320 GSM â€¢ 100% Supima Ring-Spun Cotton â€¢ Bio-Wash Finish',
+        fabric_spec: '320 GSM • 100% Supima Ring-Spun Cotton • Bio-Wash Finish',
         is_featured: 1,
         is_new_arrival: 1,
         is_best_seller: 1,
@@ -282,7 +287,7 @@ function seedInitialData() {
       {
         slug: 'nw-02-crimson-axis-oversized-tee',
         name: 'NW-02 Crimson Axis Boxy Tee',
-        subtitle: 'Sample Product â€¢ Heavyweight Pigment Dyed',
+        subtitle: 'Sample Product • Heavyweight Pigment Dyed',
         description:
           'Boxy architectural fit treated with bespoke midnight enzyme wash and subtle crimson-silver flatlock seam panelling across the back yoke.',
         category: 'Oversized T-shirts',
@@ -296,7 +301,7 @@ function seedInitialData() {
           { name: 'Silver', hex: '#858585' },
         ],
         images: ['/images/prod-oversized-tee.jpg', '/images/hero-campaign.jpg'],
-        fabric_spec: '300 GSM â€¢ Enzyme-Washed Heavy Jersey',
+        fabric_spec: '300 GSM • Enzyme-Washed Heavy Jersey',
         is_featured: 0,
         is_new_arrival: 1,
         is_best_seller: 0,
@@ -305,7 +310,7 @@ function seedInitialData() {
       {
         slug: 'nw-03-ivory-mercerized-premium-tee',
         name: 'NW-03 Ivory Mercerized Tee',
-        subtitle: 'Sample Product â€¢ Silk-Lustre Luxury Knit',
+        subtitle: 'Sample Product • Silk-Lustre Luxury Knit',
         description:
           'Cut in a refined tailored drape from double-mercerized champagne ivory cotton with tonal NW monogram tab at the hem and clean laser-cut collar binding.',
         category: 'Premium T-shirts',
@@ -319,7 +324,7 @@ function seedInitialData() {
           { name: 'Midnight Black', hex: '#101010' },
         ],
         images: ['/images/prod-premium-tee.jpg', '/images/editorial-female.jpg'],
-        fabric_spec: '260 GSM â€¢ Double Mercerized Long-Staple Cotton',
+        fabric_spec: '260 GSM • Double Mercerized Long-Staple Cotton',
         is_featured: 1,
         is_new_arrival: 1,
         is_best_seller: 1,
@@ -328,7 +333,7 @@ function seedInitialData() {
       {
         slug: 'nw-04-atelier-rib-premium-tee',
         name: 'NW-04 Atelier Sculpted Tee',
-        subtitle: 'Sample Product â€¢ Womenâ€™s Contoured Luxury Knit',
+        subtitle: 'Sample Product • Women’s Contoured Luxury Knit',
         description:
           'Body-skimming luxury interlock jersey designed for layered futuristic tailoring, finished with brushed silver micro-hardware at the neckline.',
         category: 'Premium T-shirts',
@@ -342,7 +347,7 @@ function seedInitialData() {
           { name: 'Burgundy', hex: '#681629' },
         ],
         images: ['/images/prod-premium-tee.jpg', '/images/editorial-female.jpg'],
-        fabric_spec: '240 GSM â€¢ Cotton-Modal Luxury Interlock',
+        fabric_spec: '240 GSM • Cotton-Modal Luxury Interlock',
         is_featured: 0,
         is_new_arrival: 0,
         is_best_seller: 1,
@@ -351,7 +356,7 @@ function seedInitialData() {
       {
         slug: 'nw-05-burgundy-sovereign-hoodie',
         name: 'NW-05 Sovereign Burgundy Hoodie',
-        subtitle: 'Sample Product â€¢ 520GSM Double-Fleece Couture',
+        subtitle: 'Sample Product • 520GSM Double-Fleece Couture',
         description:
           'Signature NEXTWEAR centerpiece crafted in deep burgundy 520GSM French terry. Features a structured double-layer architectural hood, concealed welt pockets, and brushed silver metal aglets.',
         category: 'Hoodies',
@@ -365,7 +370,7 @@ function seedInitialData() {
           { name: 'Midnight Black', hex: '#101010' },
         ],
         images: ['/images/prod-hoodie.svg', '/images/hero-campaign.jpg', '/images/editorial-male.jpg'],
-        fabric_spec: '520 GSM â€¢ Brushed Loopback Heavy Fleece â€¢ Silver Hardware',
+        fabric_spec: '520 GSM • Brushed Loopback Heavy Fleece • Silver Hardware',
         is_featured: 1,
         is_new_arrival: 1,
         is_best_seller: 1,
@@ -374,7 +379,7 @@ function seedInitialData() {
       {
         slug: 'nw-06-obsidian-halo-zip-hoodie',
         name: 'NW-06 Obsidian Halo Hoodie',
-        subtitle: 'Sample Product â€¢ Cropped Technical Fleece',
+        subtitle: 'Sample Product • Cropped Technical Fleece',
         description:
           'Modern cropped boxy proportions paired with articulated raglan sleeves, brushed interior comfort, and tonal NW embroidery.',
         category: 'Hoodies',
@@ -388,7 +393,7 @@ function seedInitialData() {
           { name: 'Champagne Ivory', hex: '#E8DFD3' },
         ],
         images: ['/images/prod-hoodie.svg', '/images/editorial-female.jpg'],
-        fabric_spec: '480 GSM â€¢ Organic Cotton Fleece',
+        fabric_spec: '480 GSM • Organic Cotton Fleece',
         is_featured: 0,
         is_new_arrival: 1,
         is_best_seller: 0,
@@ -397,7 +402,7 @@ function seedInitialData() {
       {
         slug: 'nw-07-architect-concealed-overshirt',
         name: 'NW-07 Architect Concealed Shirt',
-        subtitle: 'Sample Product â€¢ Technical Poplin Overshirt',
+        subtitle: 'Sample Product • Technical Poplin Overshirt',
         description:
           'Sharp Zara-inspired tailoring meets technical streetwear utility. Concealed snap placket, champagne ivory contrast topstitching, and water-repellent Japanese-weave cotton poplin.',
         category: 'Shirts',
@@ -411,7 +416,7 @@ function seedInitialData() {
           { name: 'Champagne Ivory', hex: '#E8DFD3' },
         ],
         images: ['/images/prod-shirt.jpg', '/images/editorial-male.jpg'],
-        fabric_spec: '210 GSM â€¢ DWR Technical Cotton-Nylon Poplin',
+        fabric_spec: '210 GSM • DWR Technical Cotton-Nylon Poplin',
         is_featured: 1,
         is_new_arrival: 1,
         is_best_seller: 1,
@@ -420,7 +425,7 @@ function seedInitialData() {
       {
         slug: 'nw-08-drape-silk-blend-shirt',
         name: 'NW-08 Nocturne Drape Shirt',
-        subtitle: 'Sample Product â€¢ Fluid Architectural Collar',
+        subtitle: 'Sample Product • Fluid Architectural Collar',
         description:
           'Fluid relaxed-fit button shirt with extended cuffs and subtle burgundy bar-tack reinforcements designed to transition effortlessly from gallery nights to street.',
         category: 'Shirts',
@@ -434,7 +439,7 @@ function seedInitialData() {
           { name: 'Burgundy', hex: '#681629' },
         ],
         images: ['/images/prod-shirt.jpg', '/images/editorial-female.jpg'],
-        fabric_spec: '185 GSM â€¢ Tencel-Cotton Matte Twill',
+        fabric_spec: '185 GSM • Tencel-Cotton Matte Twill',
         is_featured: 0,
         is_new_arrival: 0,
         is_best_seller: 0,
@@ -443,7 +448,7 @@ function seedInitialData() {
       {
         slug: 'nw-09-kuro-wide-selvedge-jeans',
         name: 'NW-09 Kuro Wide Selvedge Jeans',
-        subtitle: 'Sample Product â€¢ 14oz Charcoal-Washed Denim',
+        subtitle: 'Sample Product • 14oz Charcoal-Washed Denim',
         description:
           'Architectural wide-leg silhouette cut from 14oz rope-dyed charcoal black denim with custom brushed silver rivets and deep burgundy selvedge ID taping.',
         category: 'Jeans',
@@ -457,7 +462,7 @@ function seedInitialData() {
           { name: 'Silver', hex: '#858585' },
         ],
         images: ['/images/prod-jeans.jpg', '/images/editorial-male.jpg'],
-        fabric_spec: '14 oz â€¢ 100% Raw Indigo/Sulfur Selvedge Denim',
+        fabric_spec: '14 oz • 100% Raw Indigo/Sulfur Selvedge Denim',
         is_featured: 1,
         is_new_arrival: 1,
         is_best_seller: 1,
@@ -466,7 +471,7 @@ function seedInitialData() {
       {
         slug: 'nw-10-sculpt-flare-noir-jeans',
         name: 'NW-10 Sculpt Flare Noir Denim',
-        subtitle: 'Sample Product â€¢ High-Rise Split Hem',
+        subtitle: 'Sample Product • High-Rise Split Hem',
         description:
           'Elongated high-waist wide flare with articulated knee darts and subtle burgundy leather NW back patch.',
         category: 'Jeans',
@@ -477,7 +482,7 @@ function seedInitialData() {
         sizes: ['26', '28', '30', '32'],
         colors: [{ name: 'Midnight Black', hex: '#101010' }],
         images: ['/images/prod-jeans.jpg', '/images/editorial-female.jpg'],
-        fabric_spec: '13.5 oz â€¢ Comfort-Stretch Luxury Denim',
+        fabric_spec: '13.5 oz • Comfort-Stretch Luxury Denim',
         is_featured: 0,
         is_new_arrival: 0,
         is_best_seller: 1,
@@ -486,7 +491,7 @@ function seedInitialData() {
       {
         slug: 'nw-11-kinetic-pleated-cargo-trousers',
         name: 'NW-11 Kinetic Cargo Trousers',
-        subtitle: 'Sample Product â€¢ Magnetic-Closure Tech Tailoring',
+        subtitle: 'Sample Product • Magnetic-Closure Tech Tailoring',
         description:
           'Where Nike technical innovation meets Savile Row drape. Double front pleats, concealed Fidlock-style magnetic cargo bellows, and adjustable ankle cinch.',
         category: 'Trousers',
@@ -500,7 +505,7 @@ function seedInitialData() {
           { name: 'Silver', hex: '#858585' },
         ],
         images: ['/images/prod-trousers.svg', '/images/editorial-male.jpg'],
-        fabric_spec: '275 GSM â€¢ 4-Way Stretch Technical Gabardine',
+        fabric_spec: '275 GSM • 4-Way Stretch Technical Gabardine',
         is_featured: 1,
         is_new_arrival: 1,
         is_best_seller: 1,
@@ -509,7 +514,7 @@ function seedInitialData() {
       {
         slug: 'nw-12-atelier-wide-pleat-trousers',
         name: 'NW-12 Atelier Wide Trousers',
-        subtitle: 'Sample Product â€¢ Fluid Tailored Crepe',
+        subtitle: 'Sample Product • Fluid Tailored Crepe',
         description:
           'Full-length architectural wide-leg trousers with razor-sharp center crease, concealed side zip, and tonal silver waist buckle.',
         category: 'Trousers',
@@ -523,7 +528,7 @@ function seedInitialData() {
           { name: 'Champagne Ivory', hex: '#E8DFD3' },
         ],
         images: ['/images/prod-trousers.svg', '/images/editorial-female.jpg'],
-        fabric_spec: '260 GSM â€¢ Heavy Luxury Viscose-Wool Blend',
+        fabric_spec: '260 GSM • Heavy Luxury Viscose-Wool Blend',
         is_featured: 0,
         is_new_arrival: 1,
         is_best_seller: 0,
@@ -532,7 +537,7 @@ function seedInitialData() {
       {
         slug: 'nw-13-apex-crimson-bomber-jacket',
         name: 'NW-13 Apex Crimson Bomber',
-        subtitle: 'Sample Product â€¢ Paneled Ballistic & Wool Flight Jacket',
+        subtitle: 'Sample Product • Paneled Ballistic & Wool Flight Jacket',
         description:
           'Flagship outerwear silhouette combining matte ballistic nylon with deep burgundy wool-blend panels, heavy two-way brushed silver zip, and quilted thermal lining.',
         category: 'Jackets',
@@ -546,7 +551,7 @@ function seedInitialData() {
           { name: 'Midnight Black', hex: '#101010' },
         ],
         images: ['/images/prod-jacket.jpg', '/images/hero-campaign.jpg', '/images/editorial-male.jpg'],
-        fabric_spec: 'Ballistic Nylon / Merino-Blend Shell â€¢ 120g Primaloft Fill',
+        fabric_spec: 'Ballistic Nylon / Merino-Blend Shell • 120g Primaloft Fill',
         is_featured: 1,
         is_new_arrival: 1,
         is_best_seller: 1,
@@ -555,7 +560,7 @@ function seedInitialData() {
       {
         slug: 'nw-14-ivory-cropped-studio-jacket',
         name: 'NW-14 Ivory Studio Shell Jacket',
-        subtitle: 'Sample Product â€¢ Architectural Cropped Outerwear',
+        subtitle: 'Sample Product • Architectural Cropped Outerwear',
         description:
           'As featured in our Mumbai Futuristic Editorial: structured champagne ivory shell with deep burgundy collar accents and concealed storm cuffs.',
         category: 'Jackets',
@@ -578,7 +583,7 @@ function seedInitialData() {
       {
         slug: 'nw-15-nexus-tactical-sling-bag',
         name: 'NW-15 Nexus Tactical Sling',
-        subtitle: 'Sample Product â€¢ Full-Grain Leather & Cordura',
+        subtitle: 'Sample Product • Full-Grain Leather & Cordura',
         description:
           'Modular futuristic crossbody sling crafted with waterproof Cordura ballistic nylon, vegetable-tanned leather trim, and engraved NW brushed silver clasp.',
         category: 'Accessories',
@@ -592,7 +597,7 @@ function seedInitialData() {
           { name: 'Silver', hex: '#858585' },
         ],
         images: ['/images/prod-accessory.svg'],
-        fabric_spec: '1000D Ballistic Cordura â€¢ Anodized Alloy Hardware',
+        fabric_spec: '1000D Ballistic Cordura • Anodized Alloy Hardware',
         is_featured: 1,
         is_new_arrival: 1,
         is_best_seller: 1,
@@ -601,7 +606,7 @@ function seedInitialData() {
       {
         slug: 'nw-16-monogram-hardware-cap',
         name: 'NW-16 Monogram Sculpt Cap',
-        subtitle: 'Sample Product â€¢ 6-Panel Brushed Twill & Silver Badge',
+        subtitle: 'Sample Product • 6-Panel Brushed Twill & Silver Badge',
         description:
           'Low-profile 6-panel luxury cap featuring a laser-etched metallic NW interlocking monogram crest and burgundy interior sweatband.',
         category: 'Accessories',
@@ -615,7 +620,7 @@ function seedInitialData() {
           { name: 'Burgundy', hex: '#681629' },
         ],
         images: ['/images/prod-accessory.svg'],
-        fabric_spec: '340 GSM â€¢ Water-Resistant Japanese Cotton Twill',
+        fabric_spec: '340 GSM • Water-Resistant Japanese Cotton Twill',
         is_featured: 0,
         is_new_arrival: 0,
         is_best_seller: 1,
@@ -675,7 +680,7 @@ function seedInitialData() {
     `);
     insertBanner.run(
       'WEAR THE FUTURE.',
-      'NEXTWEAR FW26 â€” Engineered in India for the New Vanguard. Precision tailoring meets architectural streetwear.',
+      'NEXTWEAR FW26 — Engineered in India for the New Vanguard. Precision tailoring meets architectural streetwear.',
       'SHOP NOW',
       '/shop',
       '/images/hero-campaign.jpg',
@@ -685,7 +690,7 @@ function seedInitialData() {
     );
     insertBanner.run(
       'MONOLITH MENSWEAR',
-      'Heavyweight 320â€“520GSM silhouettes sculpted in midnight obsidian and deep burgundy.',
+      'Heavyweight 320–520GSM silhouettes sculpted in midnight obsidian and deep burgundy.',
       'EXPLORE MEN',
       '/shop?gender=Men',
       '/images/editorial-male.jpg',
@@ -747,7 +752,7 @@ function seedInitialData() {
   }
 
   // Seed sample orders for analytics & demo tracking
-  seedMarketplaceExpansion();
+  seedLuxuryDepartmentProducts();
 
   const orderCount = db.prepare('SELECT COUNT(*) AS count FROM orders').get().count;
   if (orderCount === 0) {
@@ -888,12 +893,12 @@ function seedInitialData() {
   }
 }
 
-function seedMarketplaceExpansion() {
+function seedLuxuryDepartmentProducts() {
   const newCategoryProducts = [
     {
       slug: 'nw-17-monolith-leather-derby',
       name: 'NW-17 Monolith Leather Derby',
-      subtitle: 'Hand-Burnished Calfskin â€¢ Goodyear Welt',
+      subtitle: 'Hand-Burnished Calfskin • Goodyear Welt',
       description:
         'Sculpted matte-black Italian calfskin derby shoes featuring a brutalist stacked sole, waxed cotton laces, and cushioned lambskin lining.',
       category: 'Shoes',
@@ -902,9 +907,9 @@ function seedMarketplaceExpansion() {
       compare_at_inr: 15990,
       stock: 18,
       sizes: ['UK 7', 'UK 8', 'UK 9', 'UK 10', 'UK 11'],
-      colors: [{ name: 'Obsidian Black', hex: '#0A0A0A' }],
+      colors: [{ name: 'Obsidian Black', hex: '#101010' }],
       images: ['/images/cat-shoes.svg', '/images/editorial-male.jpg'],
-      fabric_spec: 'Full-Grain Italian Calfskin â€¢ Vibram Commando Sole',
+      fabric_spec: 'Full-Grain Italian Calfskin • Vibram Commando Sole',
       is_featured: 1,
       is_new_arrival: 1,
       is_best_seller: 1,
@@ -913,7 +918,7 @@ function seedMarketplaceExpansion() {
     {
       slug: 'nw-18-phantom-runner-v2',
       name: 'NW-18 Phantom Runner V2',
-      subtitle: 'Monochrome Architectural Sneaker',
+      subtitle: 'Architectural Luxury Sneaker',
       description:
         'High-fashion monochrome luxury sneakers engineered with ballistic mesh panels, full-grain leather overlays, and a custom sculpted ivory-white Vibram sole.',
       category: 'Sneakers',
@@ -923,11 +928,11 @@ function seedMarketplaceExpansion() {
       stock: 26,
       sizes: ['UK 6', 'UK 7', 'UK 8', 'UK 9', 'UK 10', 'UK 11'],
       colors: [
-        { name: 'Monochrome Noir', hex: '#0A0A0A' },
-        { name: 'Stark White', hex: '#FFFFFF' },
+        { name: 'Midnight Black', hex: '#101010' },
+        { name: 'Champagne Ivory', hex: '#E8DFD3' },
       ],
       images: ['/images/cat-sneakers.svg', '/images/hero-campaign.jpg'],
-      fabric_spec: 'Technical Knit & Calfskin â€¢ Sculpted Dual-Density Sole',
+      fabric_spec: 'Technical Knit & Calfskin • Sculpted Dual-Density Sole',
       is_featured: 1,
       is_new_arrival: 1,
       is_best_seller: 1,
@@ -936,7 +941,7 @@ function seedMarketplaceExpansion() {
     {
       slug: 'nw-19-obsidian-chronograph-watch',
       name: 'NW-19 Obsidian Chronograph',
-      subtitle: 'Grade-5 Titanium â€¢ Sapphire Crystal',
+      subtitle: 'Grade-5 Titanium • Sapphire Crystal',
       description:
         'Minimalist luxury timepiece housed in a 40mm brushed titanium case with matte-black sunray dial, twin subdials, and FKM vulcanized rubber strap.',
       category: 'Watches',
@@ -947,7 +952,7 @@ function seedMarketplaceExpansion() {
       sizes: ['40MM', '42MM'],
       colors: [{ name: 'Brushed Titanium', hex: '#262626' }],
       images: ['/images/cat-watches.svg'],
-      fabric_spec: 'Grade-5 Titanium â€¢ Anti-Reflective Sapphire â€¢ 10ATM',
+      fabric_spec: 'Grade-5 Titanium • Anti-Reflective Sapphire • 10ATM',
       is_featured: 1,
       is_new_arrival: 1,
       is_best_seller: 1,
@@ -956,7 +961,7 @@ function seedMarketplaceExpansion() {
     {
       slug: 'nw-20-sterling-curb-signet-set',
       name: 'NW-20 Sterling Curb & Signet Set',
-      subtitle: '925 Sterling Silver â€¢ Atelier Hallmarked',
+      subtitle: '925 Sterling Silver • Atelier Hallmarked',
       description:
         'Architectural heavy curb link chain paired with an engraved obsidian-inlay signet ring, hand-finished in solid 925 sterling silver.',
       category: 'Jewellery',
@@ -967,7 +972,7 @@ function seedMarketplaceExpansion() {
       sizes: ['ONE SIZE'],
       colors: [{ name: 'Sterling Silver', hex: '#D4D4D4' }],
       images: ['/images/cat-jewellery.svg'],
-      fabric_spec: '925 Sterling Silver â€¢ Rhodium Anti-Tarnish Coat',
+      fabric_spec: '925 Sterling Silver • Rhodium Anti-Tarnish Coat',
       is_featured: 1,
       is_new_arrival: 1,
       is_best_seller: 0,
@@ -976,7 +981,7 @@ function seedMarketplaceExpansion() {
     {
       slug: 'nw-21-acetate-horizon-sunglasses',
       name: 'NW-21 Horizon Acetate Shades',
-      subtitle: 'Japanese Mazzucchelli Acetate â€¢ UV400',
+      subtitle: 'Japanese Mazzucchelli Acetate • UV400',
       description:
         'Bold rectangular architectural frames sculpted from 8mm Japanese black acetate with five-barrel silver hinges and polarized obsidian lenses.',
       category: 'Sunglasses',
@@ -985,9 +990,9 @@ function seedMarketplaceExpansion() {
       compare_at_inr: 7990,
       stock: 30,
       sizes: ['ONE SIZE'],
-      colors: [{ name: 'Obsidian Frame', hex: '#0A0A0A' }],
+      colors: [{ name: 'Obsidian Frame', hex: '#101010' }],
       images: ['/images/cat-sunglasses.svg'],
-      fabric_spec: '8mm Japanese Acetate â€¢ Polarized UV400 Nylon Lens',
+      fabric_spec: '8mm Japanese Acetate • Polarized UV400 Nylon Lens',
       is_featured: 1,
       is_new_arrival: 1,
       is_best_seller: 1,
@@ -996,7 +1001,7 @@ function seedMarketplaceExpansion() {
     {
       slug: 'nw-22-apex-motorsport-capsule',
       name: 'NW-22 Apex Motorsport Capsule',
-      subtitle: 'Car Collection â€¢ Carbon-Weave Driving Edition',
+      subtitle: 'Car Collection • Carbon-Weave Driving Edition',
       description:
         'Limited-edition automotive lifestyle capsule combining a matte-black carbon-weave pit jacket and perforated lambskin driving gloves.',
       category: 'Car Collection',
@@ -1005,9 +1010,9 @@ function seedMarketplaceExpansion() {
       compare_at_inr: 24990,
       stock: 10,
       sizes: ['S', 'M', 'L', 'XL'],
-      colors: [{ name: 'Carbon Black', hex: '#0D0D0D' }],
+      colors: [{ name: 'Carbon Black', hex: '#101010' }],
       images: ['/images/cat-car-collection.svg', '/images/prod-jacket.jpg'],
-      fabric_spec: 'Aramid Carbon Weave â€¢ Perforated Lambskin Trim',
+      fabric_spec: 'Aramid Carbon Weave • Perforated Lambskin Trim',
       is_featured: 1,
       is_new_arrival: 1,
       is_best_seller: 1,
@@ -1016,7 +1021,7 @@ function seedMarketplaceExpansion() {
     {
       slug: 'nw-23-noir-atelier-overcoat',
       name: 'NW-23 Noir Double-Breasted Coat',
-      subtitle: "Men's Clothing â€¢ Italian Wool-Cashmere",
+      subtitle: "Men's Clothing • Italian Wool-Cashmere",
       description:
         'Floor-sweeping architectural overcoat tailored from brushed wool-cashmere in deep jet black with horn buttons and satin cupro lining.',
       category: "Men's Clothing",
@@ -1025,9 +1030,9 @@ function seedMarketplaceExpansion() {
       compare_at_inr: 20990,
       stock: 14,
       sizes: ['S', 'M', 'L', 'XL'],
-      colors: [{ name: 'Jet Black', hex: '#0A0A0A' }],
+      colors: [{ name: 'Midnight Black', hex: '#101010' }],
       images: ['/images/editorial-male.jpg', '/images/prod-jacket.jpg'],
-      fabric_spec: '480 GSM â€¢ 90% Virgin Wool, 10% Cashmere',
+      fabric_spec: '480 GSM • 90% Virgin Wool, 10% Cashmere',
       is_featured: 1,
       is_new_arrival: 1,
       is_best_seller: 1,
@@ -1035,10 +1040,10 @@ function seedMarketplaceExpansion() {
     },
     {
       slug: 'nw-24-sculpted-silk-trench',
-      name: 'NW-24 Sculpted Monochrome Trench',
-      subtitle: "Women's Clothing â€¢ Fluid Silk-Gabardine",
+      name: 'NW-24 Sculpted Luxury Trench',
+      subtitle: "Women's Clothing • Fluid Silk-Gabardine",
       description:
-        'Sharp shoulder-padded luxury trench coat in crisp monochrome gabardine with belted waist hardware and storm-flap tailoring.',
+        'Sharp shoulder-padded luxury trench coat in champagne ivory gabardine with belted waist hardware and storm-flap tailoring.',
       category: "Women's Clothing",
       gender: 'Women',
       price_inr: 15490,
@@ -1046,11 +1051,11 @@ function seedMarketplaceExpansion() {
       stock: 16,
       sizes: ['XS', 'S', 'M', 'L'],
       colors: [
-        { name: 'Stark Ivory', hex: '#F5F5F5' },
-        { name: 'Obsidian Black', hex: '#0A0A0A' },
+        { name: 'Champagne Ivory', hex: '#E8DFD3' },
+        { name: 'Midnight Black', hex: '#101010' },
       ],
       images: ['/images/editorial-female.jpg', '/images/prod-premium-tee.jpg'],
-      fabric_spec: '310 GSM â€¢ Water-Repellent Silk-Cotton Gabardine',
+      fabric_spec: '310 GSM • Water-Repellent Silk-Cotton Gabardine',
       is_featured: 1,
       is_new_arrival: 1,
       is_best_seller: 1,
@@ -1089,20 +1094,6 @@ function seedMarketplaceExpansion() {
         p.is_trending
       );
     }
-  }
-
-  const offerBannerExists = db.prepare("SELECT id FROM banners WHERE position = 'promo'").get();
-  if (!offerBannerExists) {
-    db.prepare(
-      `INSERT INTO banners (title, subtitle, cta_text, cta_link, image_url, position, active, sort_order)
-       VALUES (?, ?, ?, ?, ?, 'promo', 1, 4)`
-    ).run(
-      'ARCHIVE PRIVATE SALE â€” UP TO 20% OFF',
-      'Limited-time monochrome luxury drops. Apply FUTURE15 for 15% off orders above â‚¹3,000 or MUMBAIDROP for 20% off orders above â‚¹9,999.',
-      'CLAIM OFFER',
-      '/shop?tag=trending',
-      '/images/hero-campaign.jpg'
-    );
   }
 }
 

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
+  ArrowUpRight,
   BarChart3,
   Boxes,
   Image as ImageIcon,
@@ -319,11 +321,11 @@ export default function AdminPage() {
           )}
 
           <input
-            type="email"
+            type="text"
             required
             value={loginForm.email}
             onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
-            placeholder="Admin Email"
+            placeholder="Admin Username or Email"
             className="w-full px-4 py-3 rounded-xl bg-[#101010] border border-white/10 text-sm focus:outline-none focus:border-[#681629]"
           />
           <input
@@ -375,11 +377,19 @@ export default function AdminPage() {
             </p>
             <h1 className="font-display text-3xl font-bold mt-1">NEXTWEAR Admin Dashboard</h1>
           </div>
-          {toast && (
-            <div className="px-4 py-2 rounded-full bg-[#681629] text-xs text-[#E8DFD3] shadow-lg">
-              {toast}
-            </div>
-          )}
+          <div className="flex items-center gap-3">
+            {toast && (
+              <div className="px-4 py-2 rounded-full bg-[#681629] text-xs text-[#E8DFD3] shadow-lg">
+                {toast}
+              </div>
+            )}
+            <Link
+              to="/"
+              className="px-4 py-2 rounded-full bg-[#E8DFD3] text-[#101010] hover:bg-white text-xs font-bold uppercase tracking-wider flex items-center gap-1.5"
+            >
+              Customer Website <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
         </div>
 
         {/* Navigation Tabs */}

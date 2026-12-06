@@ -42,6 +42,7 @@ const allowedOrigins = [
   'http://localhost:5174',
   'http://localhost:5000',
   'http://localhost:5001',
+  'https://next-wear-zeta.vercel.app',
   'https://nextwear-website.netlify.app',
   'https://nextwear-admin.netlify.app',
   ...(process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',').map((s) => s.trim()) : []),
@@ -50,7 +51,13 @@ const allowedOrigins = [
 app.use(
   cors({
     origin: (origin, cb) => {
-      if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        /^https:\/\/[a-z0-9-]+\.(vercel|netlify)\.app$/i.test(origin)
+      ) {
+        return cb(null, true);
+      }
       return cb(new Error('Not allowed by CORS'));
     },
     credentials: true,
@@ -68,6 +75,7 @@ app.use(cookieParser());
 
 fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 app.use('/uploads', express.static(UPLOADS_DIR));
+app.use('/images', express.static(path.resolve(process.cwd(), 'public', 'images')));
 
 // API routes
 app.get('/api/health', (_req, res) => {
