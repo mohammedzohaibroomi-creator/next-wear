@@ -42,8 +42,10 @@ import { downloadBrandedProductQr } from './lib/productQr';
 
 const STOREFRONT_URL =
   import.meta.env.VITE_STOREFRONT_URL ||
-  (typeof window !== 'undefined' && window.location.hostname.endsWith('netlify.app')
+  (typeof window !== 'undefined' && window.location.hostname.endsWith('.netlify.app')
     ? 'https://nextwear-website.netlify.app'
+    : typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app')
+    ? 'https://next-wear-zeta.vercel.app'
     : 'http://localhost:5000');
 const TOKEN_KEY = 'nw_admin_portal_token';
 

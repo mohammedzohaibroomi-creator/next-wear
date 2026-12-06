@@ -19,8 +19,11 @@ export function getStorefrontBaseUrl() {
   if (import.meta.env.VITE_STOREFRONT_URL) {
     return String(import.meta.env.VITE_STOREFRONT_URL).replace(/\/$/, '');
   }
-  if (typeof window !== 'undefined' && window.location.hostname.endsWith('netlify.app')) {
+  if (typeof window !== 'undefined' && window.location.hostname.endsWith('.netlify.app')) {
     return 'https://nextwear-website.netlify.app';
+  }
+  if (typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app')) {
+    return 'https://next-wear-zeta.vercel.app';
   }
   return 'http://localhost:5000';
 }

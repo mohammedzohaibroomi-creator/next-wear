@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "https://next-wear-zeta.vercel.app/api/$1" },
+    { "source": "/uploads/(.*)", "destination": "https://next-wear-zeta.vercel.app/uploads/$1" },
+    { "source": "/images/(.*)", "destination": "https://next-wear-zeta.vercel.app/images/$1" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
